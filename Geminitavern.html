@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐾 哈基米的酒馆PNG解析器</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, sans-serif; padding: 15px; background: #fff0f5; margin: 0; }
+  .box { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 600px; margin: 0 auto; border: 2px solid #ffd1dc; }
+  h3 { margin-top: 0; color: #d67a89; text-align: center; }
+  .subtitle { font-size: 13px; color: #999; text-align: center; margin-bottom: 15px; }
+  input[type=file] { width: 100%; margin: 15px 0; font-size: 15px; }
+  .btn { display: none; color: white; border: none; width: 100%; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer; transition: 0.2s; }
+  .btn-json { background: #ffb3c6; }
+  .btn-text { background: #b0c4de; }
+  .btn-json:hover { background: #ff99b3; }
+  .btn-text:hover { background: #9bb3d3; }
+  .btn:active { opacity: 0.7; }
+  #status { font-size: 14px; color: #666; margin-top: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+  .preview { background: #fff9fa; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; color: #555; display: none; border: 1px dashed #ffb3c6; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h3>🐾 哈基米的酒馆PNG解析器</h3>
+  <p class="subtitle">把酒馆(Tavern)图片里藏着的所有设定都给你揪出来！</p>
+
+  <input type="file" id="fileInput" accept=".png">
+  <div id="status">👉 请选择你要解析的 PNG 角色卡 (๑•̀ㅂ•́)و✧</div>
+  <div id="preview" class="preview"></div>
+
+  <button id="btnJson" class="btn btn-json" onclick="downloadJson()">📁 下载原始 JSON 文件</button>
+  <button id="btnText" class="btn btn-text" onclick="downloadText()">📝 提取纯文本设定 (像上次一样)</button>
+</div>
+
+<script>
+let extractedJson = null;
+let extractedText = "";
+let originalFileName = "";
+
+// 递归遍历提取所有文本的魔法函数
+function extractAll(obj, path, output) {
+  if (obj === null || obj === undefined) return;
+  if (typeof obj === 'string') {
+    if (obj.trim().length > 0) output.push({ path: path, value: obj });
+    return;
+  }
+  if (Array.isArray(obj)) {
+    obj.forEach((item, i) => { extractAll(item, path + '[' + i + ']', output); });
+    return;
+  }
+  if (typeof obj === 'object') {
+    Object.keys(obj).forEach(key => {
+      extractAll(obj[key], path ? path + ' → ' + key : key, output);
+    });
+  }
+}
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // 记住原本的文件名，去掉.png
+  originalFileName = file.name.replace(/\.[^/.]+$/, "");
+  
+  document.getElementById('status').textContent = "⏳ 哈基米正在努力翻找图片里的秘密，请稍等...";
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('btnJson').style.display = 'none';
+  document.getElementById('btnText').style.display = 'none';
+
+  const reader = new FileReader();
+  
+  // 以 ArrayBuffer 读取文件，因为我们需要解析图片的二进制块
+  reader.onload = function(event) {
+    try {
+      const buffer = event.target.result;
+      const dataView = new DataView(buffer);
+      
+      // 检查是不是标准的PNG文件（识别PNG特有的魔法数字）
+      if (dataView.getUint32(0) !== 0x89504e47 || dataView.getUint32(4) !== 0x0d0a1a0a) {
+        throw new Error("诶？这好像不是一张正规的 PNG 图片呀 (つд⊂)");
+      }
+
+      let offset = 8;
+      let found = false;
+      
+      // 遍历PNG的数据块 (Chunks)
+      while (offset < buffer.byteLength) {
+        const length = dataView.getUint32(offset); // 数据块长度
+        const type = String.fromCharCode(          // 数据块类型
+          dataView.getUint8(offset + 4),
+          dataView.getUint8(offset + 5),
+          dataView.getUint8(offset + 6),
+          dataView.getUint8(offset + 7)
+        );
+        
+        // 酒馆的数据通常藏在 tEXt 块里
+        if (type === 'tEXt') {
+          const data = new Uint8Array(buffer, offset + 8, length);
+          const nullIdx = data.indexOf(0); // 关键字和内容用 null 隔开
+          
+          if (nullIdx !== -1) {
+            const keyword = new TextDecoder().decode(data.slice(0, nullIdx));
+            
+            // 酒馆的关键字通常是 'chara'
+            if (keyword === 'chara') {
+              const base64Str = new TextDecoder().decode(data.slice(nullIdx + 1));
+              
+              // Base64 转 UTF-8 文本
+              const binString = atob(base64Str);
+              const bytes = new Uint8Array(binString.length);
+              for (let i = 0; i < binString.length; i++) {
+                bytes[i] = binString.charCodeAt(i);
+              }
+              const jsonStr = new TextDecoder('utf-8').decode(bytes);
+              
+              extractedJson = JSON.parse(jsonStr);
+              found = true;
+              break;
+            }
+          }
+        }
+        offset += 12 + length; // 移动到下一个块: 4(长度)+4(类型)+数据长度+4(CRC)
+      }
+
+      if (!found) {
+        throw new Error("哈基米翻遍了，这张图片里没有酒馆设定的数据，是不是拿错图片了呀？");
+      }
+
+      // 如果找到了，像上次一样把文本全部提取出来
+      let entries = [];
+      extractAll(extractedJson, "", entries);
+
+      extractedText = "==== 🐾 酒馆角色卡文本提取 ====\n";
+      extractedText += "角色名称: " + originalFileName + "\n\n";
+      
+      entries.forEach(entry => {
+        extractedText += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+        extractedText += "📍 " + entry.path + "\n";
+        extractedText += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+        extractedText += entry.value + "\n\n";
+      });
+
+      // 提取名字用于展示 (兼容不同版本的酒馆卡格式)
+      let charName = "未知角色";
+      if (extractedJson.data && extractedJson.data.name) charName = extractedJson.data.name;
+      else if (extractedJson.name) charName = extractedJson.name;
+
+      document.getElementById('status').textContent = "✅ 哈基米大成功！找到角色设定啦！";
+      document.getElementById('preview').innerHTML = 
+        "🎀 <b>角色识别:</b> " + charName + "<br>" +
+        "📜 <b>纯文本长度:</b> " + extractedText.length + " 字";
+      
+      document.getElementById('preview').style.display = 'block';
+      document.getElementById('btnJson').style.display = 'block';
+      document.getElementById('btnText').style.display = 'block';
+
+    } catch(err) {
+      document.getElementById('status').textContent = "❌ 解析失败了喵: " + err.message;
+    }
+  };
+  
+  reader.readAsArrayBuffer(file);
+});
+
+// 下载 JSON
+function downloadJson() {
+  const jsonStr = JSON.stringify(extractedJson, null, 2);
+  download(jsonStr, originalFileName + "_酒馆原始数据.json");
+}
+
+// 下载纯文本
+function downloadText() {
+  download(extractedText, originalFileName + "_酒馆完整设定.txt");
+}
+
+// 下载通用函数
+function download(text, filename) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

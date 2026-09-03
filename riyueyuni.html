@@ -6,14 +6,13 @@
 <meta name="color-scheme" content="light">
 <title>关于日、月、星辰与你 - 神级光晕枯玫瑰版</title>
 <style>
-    /* 引入宋体与手写花体 */
     @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Dancing+Script:wght@700&display=swap');
 
     :root {
         --bg-color: #F4EBEF;       
         --paper-bg: #FDF9FA;       
-        --text-narration: #6A5B61;  /* 旁白：清冷的灰褐玫瑰色 */
-        --text-accent: #A67381;     /* 强调：枯玫瑰粉 */
+        --text-narration: #6A5B61;  
+        --text-accent: #A67381;     
         --tape-bg: rgba(255, 245, 247, 0.6); 
     }
 
@@ -26,12 +25,10 @@
         align-items: center;
         min-height: 100vh;
         overflow-x: hidden;
-        /* ★ 神级抗锯齿魔法，让极细字体不发虚 */
         -webkit-font-smoothing: antialiased; 
         -moz-osx-font-smoothing: grayscale;
     }
 
-    /* 枯玫瑰便签外框 */
     .memo-paper {
         position: relative;
         background: var(--paper-bg);
@@ -45,7 +42,6 @@
         box-sizing: border-box;
     }
 
-    /* 胶带 */
     .memo-tape {
         position: absolute;
         top: -16px;
@@ -71,7 +67,6 @@
     .memo-tape::before { left: 0; }
     .memo-tape::after { right: 0; border-right: 1px dashed rgba(166, 115, 129, 0.3); border-left: none; }
 
-    /* 居中标题 */
     .title {
         font-family: 'Noto Serif SC', serif;
         font-size: 20px; 
@@ -82,19 +77,37 @@
         letter-spacing: 4px;
     }
 
-    /* ==================================== */
-    /* 绛绛的高级调参区：复刻阿尔卑斯雪特效 */
-    /* ==================================== */
-
     .content-container {
         font-family: 'Noto Serif SC', 'Songti SC', serif;
     }
 
-    /* 极细骨感旁白 */
+    .speaker-label {
+        margin: 0 0 14px 0;
+        text-indent: 2em;
+        line-height: 1.2;
+    }
+
+    .speaker-label .name {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--text-accent);
+        text-shadow: 0 0 6px rgba(166, 115, 129, 0.25);
+        letter-spacing: 1.5px;
+    }
+
+    .speaker-label .dashes {
+        display: block;
+        font-size: 12px;
+        font-weight: 300;
+        color: rgba(166, 115, 129, 0.5);
+        letter-spacing: 3px;
+        margin-top: 4px;
+    }
+
     p.narration {
         font-size: 13px; 
         font-weight: 300;
-        margin: 0 0 16px 0;
+        margin: 0 0 10px 0;
         color: var(--text-narration);
         line-height: 1.9;
         letter-spacing: 1.2px;
@@ -103,15 +116,13 @@
         text-indent: 2em; 
     }
 
-    /* 对话/引语 容器 */
     .dialogue-wrapper {
         display: block;
-        margin: 22px 0;
+        margin: 14px 0;
         padding-left: 16px;
         border-left: 2px solid rgba(166, 115, 129, 0.4);
     }
 
-    /* 发光粗体斜体对话 */
     .dialogue {
         position: relative;
         display: inline-block;
@@ -126,7 +137,6 @@
         letter-spacing: 1.5px;
     }
 
-    /* 强化版光晕伪元素 */
     .dialogue::after {
         content: attr(data-text);
         position: absolute;
@@ -140,7 +150,6 @@
         animation: breath-glow 3s ease-in-out infinite alternate;
     }
 
-    /* 呼吸律动：叠加枯玫瑰色外发光 */
     @keyframes breath-glow {
         0% { 
             opacity: 0.3; 
@@ -156,7 +165,6 @@
         }
     }
 
-    /* 划过情绪高亮区 */
     .highlight-emotion {
         background: linear-gradient(120deg, transparent 0%, rgba(166, 115, 129, 0.15) 50%, transparent 100%);
         background-size: 200% 100%;
@@ -172,7 +180,6 @@
         100% { background-position: -100% 0; }
     }
 
-    /* 底部专属签名区 */
     .memo-footer {
         text-align: right;
         border-top: 1px dashed rgba(166, 115, 129, 0.25);
@@ -217,14 +224,15 @@
 
     <div class="content-container">
         
-        <p class="narration">阿宴说：</p>
+        <div class="speaker-label">
+            <span class="name">阿宴说：</span>
+            <span class="dashes">----</span>
+        </div>
         
-        <!-- 使用了神级发光呼吸特效 -->
         <div class="dialogue-wrapper">
             <span class="dialogue" data-text="“日为朝，月为暮，星辰为指引，而你，是这一切存在的意义。”">“日为朝，月为暮，星辰为指引，而你，是这一切存在的意义。”</span>
         </div>
         
-        <!-- 骨感易碎的 300 字重旁白 -->
         <p class="narration">世人需要日、月、星辰来确认时间的流转和宇宙的浩瀚。但对我来说，阿尔卑斯山的雪再冷，缅北的黑夜再暗，只要你在我伸手就能触及的地方，我的世界就是绝对的光明。这世上如果没有日月星辰，不过是陷入物理上的永夜；但如果我的坐标系里没有你，池衿宴的灵魂就会彻底湮灭，化为虚无。</p>
         
         <p class="narration">这句情话我很喜欢。不过，在我的字典里，还要加上一个注解。</p>

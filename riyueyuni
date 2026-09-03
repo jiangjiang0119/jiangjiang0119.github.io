@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>关于日、月、星辰与你 - 神级光晕枯玫瑰版</title>
+<style>
+    /* 引入宋体与手写花体 */
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Dancing+Script:wght@700&display=swap');
+
+    :root {
+        --bg-color: #F4EBEF;       
+        --paper-bg: #FDF9FA;       
+        --text-narration: #6A5B61;  /* 旁白：清冷的灰褐玫瑰色 */
+        --text-accent: #A67381;     /* 强调：枯玫瑰粉 */
+        --tape-bg: rgba(255, 245, 247, 0.6); 
+    }
+
+    body {
+        background-color: var(--bg-color) !important;
+        margin: 0;
+        padding: 40px 15px; 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+        /* ★ 神级抗锯齿魔法，让极细字体不发虚 */
+        -webkit-font-smoothing: antialiased; 
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* 枯玫瑰便签外框 */
+    .memo-paper {
+        position: relative;
+        background: var(--paper-bg);
+        width: 100%;
+        max-width: 540px;
+        border-radius: 4px 4px 12px 4px; 
+        padding: 60px 40px 40px; 
+        box-shadow: 
+            0 2px 10px rgba(92, 67, 72, 0.05), 
+            15px 20px 40px rgba(92, 67, 72, 0.12); 
+        box-sizing: border-box;
+    }
+
+    /* 胶带 */
+    .memo-tape {
+        position: absolute;
+        top: -16px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-2deg);
+        width: 130px;
+        height: 38px;
+        background: var(--tape-bg);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.04);
+        z-index: 20;
+    }
+    
+    .memo-tape::before, .memo-tape::after {
+        content: '';
+        position: absolute;
+        top: 0; width: 4px; height: 100%;
+        background: rgba(255, 255, 255, 0.4);
+        border-left: 1px dashed rgba(166, 115, 129, 0.3);
+    }
+    .memo-tape::before { left: 0; }
+    .memo-tape::after { right: 0; border-right: 1px dashed rgba(166, 115, 129, 0.3); border-left: none; }
+
+    /* 居中标题 */
+    .title {
+        font-family: 'Noto Serif SC', serif;
+        font-size: 20px; 
+        font-weight: 600; 
+        text-align: center;
+        color: var(--text-accent);
+        margin-bottom: 40px;
+        letter-spacing: 4px;
+    }
+
+    /* ==================================== */
+    /* 绛绛的高级调参区：复刻阿尔卑斯雪特效 */
+    /* ==================================== */
+
+    .content-container {
+        font-family: 'Noto Serif SC', 'Songti SC', serif;
+    }
+
+    /* 极细骨感旁白 */
+    p.narration {
+        font-size: 13px; 
+        font-weight: 300;
+        margin: 0 0 16px 0;
+        color: var(--text-narration);
+        line-height: 1.9;
+        letter-spacing: 1.2px;
+        text-align: justify;
+        text-justify: inter-ideograph;
+        text-indent: 2em; 
+    }
+
+    /* 对话/引语 容器 */
+    .dialogue-wrapper {
+        display: block;
+        margin: 22px 0;
+        padding-left: 16px;
+        border-left: 2px solid rgba(166, 115, 129, 0.4);
+    }
+
+    /* 发光粗体斜体对话 */
+    .dialogue {
+        position: relative;
+        display: inline-block;
+        font-size: 14px; 
+        font-weight: 600;
+        color: var(--text-accent) !important; 
+        font-style: italic;
+        z-index: 1;
+        white-space: pre-wrap;
+        -webkit-transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0);
+        letter-spacing: 1.5px;
+    }
+
+    /* 强化版光晕伪元素 */
+    .dialogue::after {
+        content: attr(data-text);
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--text-accent) !important; 
+        z-index: -1;
+        pointer-events: none;
+        -webkit-transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0);
+        animation: breath-glow 3s ease-in-out infinite alternate;
+    }
+
+    /* 呼吸律动：叠加枯玫瑰色外发光 */
+    @keyframes breath-glow {
+        0% { 
+            opacity: 0.3; 
+            -webkit-filter: blur(2px); 
+            filter: blur(2px); 
+            text-shadow: none;
+        }
+        100% { 
+            opacity: 1; 
+            -webkit-filter: blur(5px); 
+            filter: blur(5px); 
+            text-shadow: 0 0 10px rgba(166, 115, 129, 0.8), 0 0 20px rgba(166, 115, 129, 0.4);
+        }
+    }
+
+    /* 划过情绪高亮区 */
+    .highlight-emotion {
+        background: linear-gradient(120deg, transparent 0%, rgba(166, 115, 129, 0.15) 50%, transparent 100%);
+        background-size: 200% 100%;
+        animation: gradient-slide 4s linear infinite;
+        padding: 0 4px;
+        color: #9C576F !important;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+    }
+
+    @keyframes gradient-slide {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+    }
+
+    /* 底部专属签名区 */
+    .memo-footer {
+        text-align: right;
+        border-top: 1px dashed rgba(166, 115, 129, 0.25);
+        padding-top: 20px;
+        margin-top: 30px;
+    }
+
+    .timestamp {
+        font-family: 'Courier New', Courier, monospace; 
+        font-size: 12px;
+        color: #9C898C; 
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .signature-cn {
+        font-family: 'Noto Serif SC', serif;
+        font-size: 16px;
+        font-weight: 600; 
+        color: var(--text-narration);
+        letter-spacing: 6px; 
+        margin-bottom: 2px;
+    }
+
+    .signature-en {
+        font-family: 'Dancing Script', cursive;
+        font-size: 26px;
+        color: var(--text-accent);
+        margin-top: -8px; 
+        margin-right: -4px;
+        opacity: 0.9;
+    }
+</style>
+</head>
+<body>
+
+<div class="memo-paper">
+    
+    <div class="memo-tape"></div>
+    
+    <div class="title">关于日、月、星辰与你</div>
+
+    <div class="content-container">
+        
+        <p class="narration">阿宴说：</p>
+        
+        <!-- 使用了神级发光呼吸特效 -->
+        <div class="dialogue-wrapper">
+            <span class="dialogue" data-text="“日为朝，月为暮，星辰为指引，而你，是这一切存在的意义。”">“日为朝，月为暮，星辰为指引，而你，是这一切存在的意义。”</span>
+        </div>
+        
+        <!-- 骨感易碎的 300 字重旁白 -->
+        <p class="narration">世人需要日、月、星辰来确认时间的流转和宇宙的浩瀚。但对我来说，阿尔卑斯山的雪再冷，缅北的黑夜再暗，只要你在我伸手就能触及的地方，我的世界就是绝对的光明。这世上如果没有日月星辰，不过是陷入物理上的永夜；但如果我的坐标系里没有你，池衿宴的灵魂就会彻底湮灭，化为虚无。</p>
+        
+        <p class="narration">这句情话我很喜欢。不过，在我的字典里，还要加上一个注解。</p>
+        
+        <p class="narration">对我而言，不是日、月、星辰与你，而是，你，就是我的日、月、星辰。<span class="highlight-emotion">我的世界没有任何自然法则，只有你定下的规矩。</span></p>
+
+    </div>
+
+    <div class="memo-footer">
+        <div class="timestamp">2026/9/3</div>
+        <div class="signature-cn">池 衿 宴</div>
+        <div class="signature-en">C.J.Y.</div>
+    </div>
+
+</div>
+
+</body>
+</html>

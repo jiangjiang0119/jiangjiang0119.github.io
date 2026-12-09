@@ -371,9 +371,80 @@
       color: var(--text-main);
     }
 
+    .msg-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .msg-time {
       font-size: 11px;
       color: var(--text-muted);
+    }
+
+    .msg-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--lilac-text);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .msg-edit-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+    .msg-edit-btn:hover,
+    .msg-edit-btn.is-editing {
+      background: var(--lilac-mist);
+      border-color: rgba(168, 24, 34, 0.32);
+      color: var(--crimson);
+    }
+
+    .msg-edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .msg-edit-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(168, 24, 34, 0.32);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.68;
+      resize: vertical;
+      outline: none;
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      pointer-events: auto !important;
+    }
+    .msg-edit-textarea:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(168, 24, 34, 0.08);
+    }
+
+    .msg-edit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     /* 消息正文：拒绝引用框效果，拒绝文字底部浅粉色框！ */
@@ -799,13 +870,17 @@
         <summary class="toolbar-summary">
           <span class="toolbar-summary-left" id="current-book-title-bar">📖 池衿宴·海上监狱与状态栏(示例).txt</span>
           <span class="toolbar-summary-right">
-            <span>搜索与台词规则</span>
+            <span>搜索 / 导出TXT</span>
             <svg class="toolbar-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </span>
         </summary>
         <div class="toolbar-body">
           <div class="toolbar-group">
             <select id="book-selector" class="select-ctrl" onchange="selectBook(this.value)"></select>
+            <button class="btn btn-primary btn-sm" onclick="exportCurrentBookTxt()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>导出修改后TXT</span>
+            </button>
           </div>
           <div class="toolbar-group">
             <input type="text" id="search-input" class="input-ctrl" placeholder="搜索台词/剧情关键词..." oninput="onSearchInput()" />
@@ -857,14 +932,23 @@
       <div class="glass-card">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
           <div>
-            <h3 style="font-size:15px;">📚 本地私密聊天记录书架</h3>
-            <p class="form-hint">上传的 .txt 自动保存在本地 IndexedDB 仓库中，刷新不丢，支持 1.5MB+ 大文档秒开。</p>
+            <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>本地私密聊天记录书架</span>
+            </h3>
+            <p class="form-hint">气泡内修改过的回复会自动保存到本地缓存，也可随时导出修改后的 .txt 文件备份或重传。</p>
           </div>
-          <label class="btn btn-primary" style="cursor:pointer;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>批量上传 TXT 记录</span>
-            <input type="file" accept=".txt" multiple style="display:none" onchange="handleTxtUpload(event)" />
-          </label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="exportCurrentBookTxt()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>导出当前TXT</span>
+            </button>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>批量上传 TXT 记录</span>
+              <input type="file" accept=".txt" multiple style="display:none" onchange="handleTxtUpload(event)" />
+            </label>
+          </div>
         </div>
         <div id="bookshelf-list" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
@@ -1073,6 +1157,9 @@
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`;
     const SVG_SHIELD_OK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cached-color)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
     const SVG_SHIELD_LOCK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+    const SVG_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
     const SVG_CHEVRON = `<svg class="status-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     /********************************************************************
@@ -1272,6 +1359,7 @@
         const lines = block.split('\n');
         let timeStr = '';
         let speakerRaw = '';
+        let hasSpeakerLine = false;
         let bodyStartIdx = 0;
 
         if (lines[0] && /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(lines[0].trim())) {
@@ -1281,6 +1369,7 @@
 
         if (lines[bodyStartIdx] && /^\[.*\]$/.test(lines[bodyStartIdx].trim())) {
           speakerRaw = lines[bodyStartIdx].trim().slice(1, -1);
+          hasSpeakerLine = true;
           bodyStartIdx++;
         }
 
@@ -1297,8 +1386,10 @@
         }
 
         messages.push({
+          msgIndex: messages.length,
           time: timeStr,
           speakerRaw,
+          hasSpeakerLine,
           displaySpeaker,
           isUser,
           content
@@ -1307,8 +1398,10 @@
 
       if (messages.length === 0 && normalized.trim()) {
         messages.push({
+          msgIndex: 0,
           time: '',
           speakerRaw: '池衿宴',
+          hasSpeakerLine: false,
           displaySpeaker: '池衿宴',
           isUser: false,
           content: normalized.trim()
@@ -1316,6 +1409,20 @@
       }
 
       return messages;
+    }
+
+    function serializeMessagesToTxt(messages) {
+      if (!Array.isArray(messages) || messages.length === 0) return '';
+      if (messages.length === 1 && !messages[0].time && !messages[0].hasSpeakerLine) {
+        return messages[0].content;
+      }
+      return messages.map(m => {
+        const lines = ['=============================='];
+        if (m.time) lines.push(m.time);
+        if (m.hasSpeakerLine || m.speakerRaw) lines.push(`[${m.speakerRaw}]`);
+        lines.push((m.content || '').trim());
+        return lines.join('\n');
+      }).join('\n');
     }
 
     /********************************************************************
@@ -1989,11 +2096,12 @@
       shelfEl.innerHTML = allBooks.map(b => `
         <div class="list-item ${b.id === currentBookId ? 'active-book' : ''}">
           <div class="item-meta" style="cursor:pointer;" onclick="selectBook('${b.id}'); switchTab('reader');">
-            <div class="item-title">📄 ${escapeHTML(b.title)}</div>
-            <div class="item-sub">大小：${b.sizeKB} KB · 导入时间：${b.updatedAt}</div>
+            <div class="item-title">${escapeHTML(b.title)}</div>
+            <div class="item-sub">大小：${b.sizeKB} KB · 更新：${escapeHTML(String(b.updatedAt || ''))}</div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
             <button class="btn btn-sm btn-primary" onclick="selectBook('${b.id}'); switchTab('reader');">阅读</button>
+            <button class="btn btn-sm" onclick="exportBookTxtById('${b.id}')">${SVG_DOWNLOAD}<span>导出TXT</span></button>
             <button class="btn btn-sm" onclick="deleteBook('${b.id}')">删除</button>
           </div>
         </div>
@@ -2099,20 +2207,226 @@
           : `<div class="avatar">${escapeHTML(displayName.slice(0, 1))}</div>`;
 
         return `
-          <article class="msg-card ${msg.isUser ? 'is-user' : ''}">
+          <article class="msg-card ${msg.isUser ? 'is-user' : ''}" id="msg-card-${msg.msgIndex}">
             <div class="msg-header">
               <div class="speaker-info">
                 ${avatarHTML}
                 <span class="speaker-name">${escapeHTML(displayName)}</span>
               </div>
-              <span class="msg-time">${escapeHTML(msg.time)}</span>
+              <div class="msg-header-right">
+                <span class="msg-time">${escapeHTML(msg.time)}</span>
+                <button class="msg-edit-btn" id="msg-edit-btn-${msg.msgIndex}" onclick="openMsgEditor(${msg.msgIndex})" title="编辑此条气泡并保存到缓存">
+                  ${SVG_EDIT}
+                  <span>编辑</span>
+                </button>
+              </div>
             </div>
-            <div class="msg-body">
+            <div class="msg-body" id="msg-body-${msg.msgIndex}">
               ${renderMessageBodyHTML(msg.content, msg.isUser)}
             </div>
           </article>
         `;
       }).join('');
+    }
+
+    async function persistCurrentMessagesToBook() {
+      if (!currentBookId) return null;
+      let book = allBooks.find(b => b.id === currentBookId);
+      if (!book) {
+        book = await dbGet('books', currentBookId);
+      }
+      if (!book) return null;
+
+      const serialized = serializeMessagesToTxt(currentMessages);
+      const byteSize = new Blob([serialized]).size;
+      book.content = serialized;
+      book.sizeKB = (byteSize / 1024).toFixed(2);
+      book.updatedAt = new Date().toLocaleString() + ' (已编辑)';
+      await dbPut('books', book);
+      return book;
+    }
+
+    function openMsgEditor(msgIdx) {
+      const msg = currentMessages[msgIdx];
+      if (!msg) return;
+      if (document.getElementById('msg-edit-ta-' + msgIdx)) {
+        cancelMsgEditor(msgIdx);
+        return;
+      }
+
+      const bodyEl = document.getElementById('msg-body-' + msgIdx);
+      if (!bodyEl) return;
+
+      const editBtn = document.getElementById('msg-edit-btn-' + msgIdx);
+      if (editBtn) {
+        editBtn.classList.add('is-editing');
+        editBtn.innerHTML = `${SVG_EDIT}<span>收起</span>`;
+      }
+
+      const box = document.createElement('div');
+      box.className = 'msg-edit-box';
+
+      const ta = document.createElement('textarea');
+      ta.className = 'msg-edit-textarea';
+      ta.id = 'msg-edit-ta-' + msgIdx;
+      ta.value = msg.content;
+
+      const actions = document.createElement('div');
+      actions.className = 'msg-edit-actions';
+      actions.innerHTML = `
+        <button type="button" class="btn btn-sm" style="color:var(--crimson); border-color:rgba(168,24,34,0.22);" onclick="deleteSingleMessage(${msgIdx})">
+          ${SVG_TRASH}
+          <span>删除此条</span>
+        </button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" onclick="cancelMsgEditor(${msgIdx})">取消</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveMsgEditor(${msgIdx})">
+            ${SVG_CHECK}
+            <span>保存修改</span>
+          </button>
+        </div>
+      `;
+
+      box.appendChild(ta);
+      box.appendChild(actions);
+      bodyEl.innerHTML = '';
+      bodyEl.appendChild(box);
+
+      const targetH = Math.min(460, Math.max(150, ta.scrollHeight + 10));
+      ta.style.height = targetH + 'px';
+      try {
+        ta.focus({ preventScroll: true });
+      } catch (e) {
+        ta.focus();
+      }
+    }
+
+    function cancelMsgEditor(msgIdx) {
+      const msg = currentMessages[msgIdx];
+      if (!msg) return;
+      const editBtn = document.getElementById('msg-edit-btn-' + msgIdx);
+      if (editBtn) {
+        editBtn.classList.remove('is-editing');
+        editBtn.innerHTML = `${SVG_EDIT}<span>编辑</span>`;
+      }
+      const bodyEl = document.getElementById('msg-body-' + msgIdx);
+      if (bodyEl) {
+        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser);
+      }
+    }
+
+    async function saveMsgEditor(msgIdx) {
+      const msg = currentMessages[msgIdx];
+      if (!msg) return;
+      const ta = document.getElementById('msg-edit-ta-' + msgIdx);
+      if (!ta) return;
+
+      const newContent = (ta.value || '').replace(/\r\n/g, '\n').trim();
+      if (!newContent) {
+        showToast('消息内容不能为空哦，如需移除此气泡请点左下角「删除此条」');
+        return;
+      }
+
+      msg.content = newContent;
+      await persistCurrentMessagesToBook();
+
+      const editBtn = document.getElementById('msg-edit-btn-' + msgIdx);
+      if (editBtn) {
+        editBtn.classList.remove('is-editing');
+        editBtn.innerHTML = `${SVG_EDIT}<span>编辑</span>`;
+      }
+      const bodyEl = document.getElementById('msg-body-' + msgIdx);
+      if (bodyEl) {
+        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser);
+      }
+      await refreshBookshelfUI();
+      showToast('已保存到本地缓存！下次打开自动生效，也可点「导出修改后TXT」下载文件~');
+    }
+
+    async function deleteSingleMessage(msgIdx) {
+      const msg = currentMessages[msgIdx];
+      if (!msg) return;
+      if (currentMessages.length <= 1) {
+        showToast('至少需要保留一条消息记录哦~');
+        return;
+      }
+      if (!window.confirm('确定要删除这条气泡消息吗？删除后将自动同步到本地缓存。')) {
+        return;
+      }
+
+      currentMessages.splice(msgIdx, 1);
+      currentMessages.forEach((m, idx) => {
+        m.msgIndex = idx;
+      });
+
+      const kw = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      if (!kw) {
+        filteredMessages = currentMessages;
+      } else {
+        filteredMessages = currentMessages.filter(m =>
+          m.content.toLowerCase().includes(kw) || m.displaySpeaker.toLowerCase().includes(kw)
+        );
+      }
+
+      await persistCurrentMessagesToBook();
+      renderCurrentPage();
+      await refreshBookshelfUI();
+      showToast('已删除该条气泡并更新本地缓存');
+    }
+
+    async function exportBookTxtById(bookId) {
+      if (!bookId) {
+        showToast('当前没有可导出的聊天记录');
+        return;
+      }
+
+      // 若当前正有打开未点保存的编辑框，贴心自动保存后再导出
+      const openTas = document.querySelectorAll('.msg-edit-textarea');
+      if (openTas.length > 0 && bookId === currentBookId) {
+        let autoSaved = false;
+        for (const ta of openTas) {
+          const m = (ta.id || '').match(/^msg-edit-ta-(\d+)$/);
+          if (m) {
+            const idx = parseInt(m[1], 10);
+            const val = (ta.value || '').replace(/\r\n/g, '\n').trim();
+            if (val && currentMessages[idx]) {
+              currentMessages[idx].content = val;
+              autoSaved = true;
+            }
+          }
+        }
+        if (autoSaved) {
+          await persistCurrentMessagesToBook();
+          renderCurrentPage();
+          await refreshBookshelfUI();
+        }
+      }
+
+      const book = allBooks.find(b => b.id === bookId) || await dbGet('books', bookId);
+      if (!book) {
+        showToast('未找到要导出的聊天记录');
+        return;
+      }
+
+      let fileName = (book.title || '池衿宴聊天记录.txt').trim();
+      if (!/\.txt$/i.test(fileName)) {
+        fileName += '.txt';
+      }
+
+      const blob = new Blob([book.content || ''], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`已导出修改后的《${fileName}》，下次直接上传即可无缝识别！`);
+    }
+
+    async function exportCurrentBookTxt() {
+      await exportBookTxtById(currentBookId);
     }
 
     /********************************************************************

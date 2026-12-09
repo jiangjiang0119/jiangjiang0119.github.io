@@ -79,7 +79,7 @@
     .top-nav {
       position: sticky;
       top: 4px;
-      z-index: 100;
+      z-index: 130;
       margin: 4px 6px 2px 6px;
       padding: 5px 8px;
       background: var(--bg-glass-strong);
@@ -149,7 +149,7 @@
       font-weight: 600;
     }
 
-    /* 主体内容区：小外边距 */
+    /* 主体内容区：阅读界面永远常驻在底层，绝不重排丢滚动位置 */
     .main-container {
       flex: 1;
       margin: 2px 6px 72px 6px;
@@ -158,13 +158,102 @@
       gap: 6px;
     }
 
-    .tab-panel {
-      display: none;
+    .reader-base-panel {
+      display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .tab-panel.active {
+
+    /* 清透浅雾遮罩（严禁黑色暗底！保留底层聊天框温柔若隐若现） */
+    .floating-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(246, 241, 255, 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+    }
+    .floating-backdrop.active {
+      display: block;
+    }
+
+    /* 悬浮毛玻璃功能卡片（书架 / 缓存 / API / 皮肤） */
+    .floating-tab-panel {
+      position: fixed;
+      top: 52px;
+      left: 6px;
+      right: 6px;
+      max-width: 780px;
+      margin: 0 auto;
+      z-index: 120;
+      display: none;
+      pointer-events: none;
+    }
+    .floating-tab-panel.active {
+      display: block;
+      animation: floatCardIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes floatCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .floating-tab-panel > .glass-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 36px rgba(120, 92, 165, 0.14);
+      max-height: calc(100vh - 118px);
+      max-height: calc(100dvh - 118px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 12px;
+    }
+
+    .floating-card-topbar {
       display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* 42×42px 大触控热区右上角关闭键 */
+    .floating-close-btn {
+      width: 42px;
+      height: 42px;
+      margin: -6px -6px 0 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--lilac-text);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .floating-close-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .floating-close-btn:hover,
+    .floating-close-btn:active {
+      background: var(--lilac-mist);
+      border-color: var(--border-soft);
+      color: var(--crimson);
     }
 
     /* 毛玻璃通用卡片 */
@@ -753,7 +842,7 @@
       bottom: 6px;
       left: 6px;
       right: 6px;
-      z-index: 120;
+      z-index: 140;
       background: var(--bg-glass-strong);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -826,7 +915,7 @@
   <!-- 消息轻提示 -->
   <div id="toast-box"></div>
 
-  <!-- 顶部导航菜单栏（5个独立分类：阅读 / 书架 / 缓存 / API / 皮肤） -->
+  <!-- 顶部导航菜单栏（阅读底层常驻 + 书架 / 缓存 / API / 皮肤悬浮卡片） -->
   <header class="top-nav">
     <div class="nav-tabs">
       <button class="nav-tab active" onclick="switchTab('reader')">
@@ -861,10 +950,13 @@
     </label>
   </header>
 
+  <!-- 悬浮卡片清透浅雾遮罩：轻触空白处即可回到刚才读到的那一条气泡 -->
+  <div id="floating-backdrop" class="floating-backdrop" onclick="closeFloatingTab()"></div>
+
   <main class="main-container">
 
-    <!-- ==================== 菜单1：酒馆阅读 ==================== -->
-    <section id="tab-reader" class="tab-panel active">
+    <!-- ==================== 菜单1：酒馆阅读（底层常驻，绝不丢失滚动条位置） ==================== -->
+    <section id="tab-reader" class="reader-base-panel">
       <!-- 聊天记录顶部的搜索、切书与台词识别规则：默认折叠！节省空间 -->
       <details class="toolbar-drawer">
         <summary class="toolbar-summary">
@@ -927,10 +1019,10 @@
       </div>
     </section>
 
-    <!-- ==================== 菜单2：TXT 记录书架 ==================== -->
-    <section id="tab-bookshelf" class="tab-panel">
+    <!-- ==================== 菜单2：TXT 记录书架（悬浮卡片） ==================== -->
+    <section id="tab-bookshelf" class="floating-tab-panel">
       <div class="glass-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+        <div class="floating-card-topbar">
           <div>
             <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -938,26 +1030,29 @@
             </h3>
             <p class="form-hint">气泡内修改过的回复会自动保存到本地缓存，也可随时导出修改后的 .txt 文件备份或重传。</p>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="exportCurrentBookTxt()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>导出当前TXT</span>
-            </button>
-            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>批量上传 TXT 记录</span>
-              <input type="file" accept=".txt" multiple style="display:none" onchange="handleTxtUpload(event)" />
-            </label>
-          </div>
+          <button type="button" class="floating-close-btn" onclick="closeFloatingTab()" title="收起卡片回到阅读位置" aria-label="关闭书架卡片">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn btn-sm" onclick="exportCurrentBookTxt()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>导出当前TXT</span>
+          </button>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>批量上传 TXT 记录</span>
+            <input type="file" accept=".txt" multiple style="display:none" onchange="handleTxtUpload(event)" />
+          </label>
         </div>
         <div id="bookshelf-list" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
     </section>
 
-    <!-- ==================== 菜单3：语音缓存库 & 打包下载 ==================== -->
-    <section id="tab-cache" class="tab-panel">
+    <!-- ==================== 菜单3：语音缓存库 & 打包下载（悬浮卡片） ==================== -->
+    <section id="tab-cache" class="floating-tab-panel">
       <div class="glass-card">
-        <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div class="floating-card-topbar">
           <div>
             <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
@@ -969,37 +1064,45 @@
               <span id="storage-quota-text">正在检测本地缓存空间...</span>
             </div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="exportOfflineHtmlKeepsake()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 8.5c-1.2-1.4-3.5-1.1-3.5 1 0 2 3.5 4 3.5 4s3.5-2 3.5-4c0-2.1-2.3-2.4-3.5-1z"/></svg>
-              <span>导出离线珍藏网页 (.html)</span>
-            </button>
-            <button class="btn btn-sm" onclick="exportAllCacheBundle()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>导出存档包 (.json)</span>
-            </button>
-            <label class="btn btn-sm" style="cursor:pointer;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>导入存档 / 珍藏网页</span>
-              <input type="file" accept=".json,.html,.htm" style="display:none" onchange="importCacheBundle(event)" />
-            </label>
-            <button class="btn btn-sm" onclick="batchDownloadAllMp3()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>批量下载全部 .mp3</span>
-            </button>
-          </div>
+          <button type="button" class="floating-close-btn" onclick="closeFloatingTab()" title="收起卡片回到阅读位置" aria-label="关闭缓存卡片">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" onclick="exportOfflineHtmlKeepsake()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 8.5c-1.2-1.4-3.5-1.1-3.5 1 0 2 3.5 4 3.5 4s3.5-2 3.5-4c0-2.1-2.3-2.4-3.5-1z"/></svg>
+            <span>导出离线珍藏网页 (.html)</span>
+          </button>
+          <button class="btn btn-sm" onclick="exportAllCacheBundle()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>导出存档包 (.json)</span>
+          </button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>导入存档 / 珍藏网页</span>
+            <input type="file" accept=".json,.html,.htm" style="display:none" onchange="importCacheBundle(event)" />
+          </label>
+          <button class="btn btn-sm" onclick="batchDownloadAllMp3()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>批量下载全部 .mp3</span>
+          </button>
         </div>
         <div id="cache-list" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
     </section>
 
-    <!-- ==================== 菜单4：独立语音 API 配置 ==================== -->
-    <section id="tab-api" class="tab-panel">
+    <!-- ==================== 菜单4：独立语音 API 配置（悬浮卡片） ==================== -->
+    <section id="tab-api" class="floating-tab-panel">
       <div class="glass-card">
-        <h3 style="font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          <span>火山引擎 · 豆包语音合成模型 API 配置</span>
-        </h3>
+        <div class="floating-card-topbar">
+          <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span>火山引擎 · 豆包语音合成模型 API 配置</span>
+          </h3>
+          <button type="button" class="floating-close-btn" onclick="closeFloatingTab()" title="收起卡片回到阅读位置" aria-label="关闭语音API卡片">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
 
         <!-- 火山联网合成物理总开关（防误触扣费 + 可亲自验证本地缓存） -->
         <div class="api-master-bar" id="api-master-bar">
@@ -1072,7 +1175,10 @@
         <!-- 同音字防拦截词典 -->
         <div class="form-item" style="margin-top:8px;">
           <label class="form-label">
-            <span>🛡️ 语音同音字隐形替换（仅发给语音接口时替换，屏幕原文不变）</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>语音同音字隐形替换（仅发给语音接口时替换，屏幕原文不变）</span>
+            </span>
             <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
               <input type="checkbox" id="cfg-homophone-enable" checked onchange="saveConfig()" />
               <span>启用</span>
@@ -1091,10 +1197,18 @@
       </div>
     </section>
 
-    <!-- ==================== 菜单5：独立皮肤装扮与角色设置 ==================== -->
-    <section id="tab-skin" class="tab-panel">
+    <!-- ==================== 菜单5：独立皮肤装扮与角色设置（悬浮卡片） ==================== -->
+    <section id="tab-skin" class="floating-tab-panel">
       <div class="glass-card">
-        <h3 style="font-size:15px; margin-bottom:8px;">🖼️ 角色昵称、头像与池衿宴背景图</h3>
+        <div class="floating-card-topbar">
+          <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>角色昵称、头像与池衿宴背景图</span>
+          </h3>
+          <button type="button" class="floating-close-btn" onclick="closeFloatingTab()" title="收起卡片回到阅读位置" aria-label="关闭皮肤装扮卡片">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
         <div class="form-grid">
           <div class="form-item">
             <label class="form-label">老公显示名称</label>
@@ -1343,6 +1457,9 @@
     let dialogueRegistry = {};
     let currentPlayingHash = null;
     let customAssets = { charAvatar: null, userAvatar: null, bgImage: null };
+    let activeFloatingTab = null;
+    let savedReaderScrollY = 0;
+    let scrollSaveTimer = null;
 
     /********************************************************************
      * 4. TXT 解析器
@@ -2095,17 +2212,26 @@
       const shelfEl = document.getElementById('bookshelf-list');
       shelfEl.innerHTML = allBooks.map(b => `
         <div class="list-item ${b.id === currentBookId ? 'active-book' : ''}">
-          <div class="item-meta" style="cursor:pointer;" onclick="selectBook('${b.id}'); switchTab('reader');">
+          <div class="item-meta" style="cursor:pointer;" onclick="openBookFromShelf('${b.id}')">
             <div class="item-title">${escapeHTML(b.title)}</div>
             <div class="item-sub">大小：${b.sizeKB} KB · 更新：${escapeHTML(String(b.updatedAt || ''))}</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
-            <button class="btn btn-sm btn-primary" onclick="selectBook('${b.id}'); switchTab('reader');">阅读</button>
+            <button class="btn btn-sm btn-primary" onclick="openBookFromShelf('${b.id}')">${b.id === currentBookId ? '继续阅读' : '阅读'}</button>
             <button class="btn btn-sm" onclick="exportBookTxtById('${b.id}')">${SVG_DOWNLOAD}<span>导出TXT</span></button>
             <button class="btn btn-sm" onclick="deleteBook('${b.id}')">删除</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function openBookFromShelf(bookId) {
+      if (bookId === currentBookId) {
+        closeFloatingTab();
+        return;
+      }
+      selectBook(bookId, true);
+      closeFloatingTab();
     }
 
     async function deleteBook(bookId) {
@@ -2131,7 +2257,18 @@
       } else {
         currentPage = 1;
       }
-      renderCurrentPage();
+      renderCurrentPage(false);
+      if (restoreSavedPage) {
+        const savedScroll = parseInt(safeLocalGet('jiangjiang_scroll_' + bookId), 10);
+        const targetY = (!isNaN(savedScroll) && savedScroll > 0) ? savedScroll : 0;
+        savedReaderScrollY = targetY;
+        requestAnimationFrame(() => {
+          window.scrollTo(0, targetY);
+        });
+      } else {
+        savedReaderScrollY = 0;
+        window.scrollTo(0, 0);
+      }
       refreshBookshelfUI();
     }
 
@@ -2145,7 +2282,7 @@
         );
       }
       currentPage = 1;
-      renderCurrentPage();
+      renderCurrentPage(false);
     }
 
     function clearSearch() {
@@ -2158,8 +2295,12 @@
       const next = currentPage + delta;
       if (next < 1 || next > totalPages) return;
       currentPage = next;
-      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
-      renderCurrentPage();
+      if (currentBookId) {
+        safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
+        safeLocalSet('jiangjiang_scroll_' + currentBookId, '0');
+      }
+      savedReaderScrollY = 0;
+      renderCurrentPage(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2168,19 +2309,28 @@
       const val = parseInt(document.getElementById('jump-page-input').value, 10);
       if (isNaN(val)) return;
       currentPage = Math.min(totalPages, Math.max(1, val));
-      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
-      renderCurrentPage();
+      if (currentBookId) {
+        safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
+        safeLocalSet('jiangjiang_scroll_' + currentBookId, '0');
+      }
+      savedReaderScrollY = 0;
+      renderCurrentPage(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function changePageSize(newSize) {
       pageSize = parseInt(newSize, 10) || 40;
       currentPage = 1;
-      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, 1);
-      renderCurrentPage();
+      if (currentBookId) {
+        safeLocalSet('jiangjiang_page_' + currentBookId, 1);
+        safeLocalSet('jiangjiang_scroll_' + currentBookId, '0');
+      }
+      savedReaderScrollY = 0;
+      renderCurrentPage(false);
     }
 
-    function renderCurrentPage() {
+    function renderCurrentPage(preserveScroll = true) {
+      const prevScrollY = preserveScroll ? window.scrollY : 0;
       const listEl = document.getElementById('chat-list');
       const totalPages = Math.max(1, Math.ceil(filteredMessages.length / pageSize));
       if (currentPage > totalPages) currentPage = totalPages;
@@ -2227,6 +2377,10 @@
           </article>
         `;
       }).join('');
+
+      if (preserveScroll && prevScrollY > 0 && Math.abs(window.scrollY - prevScrollY) > 2) {
+        window.scrollTo(0, prevScrollY);
+      }
     }
 
     async function persistCurrentMessagesToBook() {
@@ -2567,6 +2721,11 @@
           if (el) el.innerHTML = '';
         });
 
+        const backdropClone = docClone.querySelector('#floating-backdrop');
+        if (backdropClone) backdropClone.classList.remove('active');
+        docClone.querySelectorAll('.floating-tab-panel').forEach(el => el.classList.remove('active'));
+        docClone.querySelectorAll('.nav-tab').forEach((el, idx) => el.classList.toggle('active', idx === 0));
+
         const playerClone = docClone.querySelector('#bottom-player');
         if (playerClone) playerClone.style.display = 'none';
         const audioClone = docClone.querySelector('#global-audio');
@@ -2896,15 +3055,76 @@
       }
     }
 
-    function switchTab(tabName) {
+    function updateNavTabHighlight(activeName) {
       const names = ['reader', 'bookshelf', 'cache', 'api', 'skin'];
       const tabs = document.querySelectorAll('.nav-tab');
       names.forEach((n, idx) => {
-        const panel = document.getElementById(`tab-${n}`);
-        if (panel) panel.classList.toggle('active', n === tabName);
-        if (tabs[idx]) tabs[idx].classList.toggle('active', n === tabName);
+        if (tabs[idx]) tabs[idx].classList.toggle('active', n === activeName);
       });
     }
+
+    function switchTab(tabName) {
+      if (!tabName || tabName === 'reader' || tabName === activeFloatingTab) {
+        closeFloatingTab();
+        return;
+      }
+
+      if (!activeFloatingTab) {
+        savedReaderScrollY = window.scrollY;
+      }
+      activeFloatingTab = tabName;
+
+      const backdrop = document.getElementById('floating-backdrop');
+      if (backdrop) backdrop.classList.add('active');
+
+      ['bookshelf', 'cache', 'api', 'skin'].forEach(n => {
+        const panel = document.getElementById(`tab-${n}`);
+        if (panel) panel.classList.toggle('active', n === tabName);
+      });
+
+      updateNavTabHighlight(tabName);
+    }
+
+    function closeFloatingTab() {
+      const wasOpen = Boolean(activeFloatingTab);
+      if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.floating-tab-panel')) {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+      activeFloatingTab = null;
+
+      const backdrop = document.getElementById('floating-backdrop');
+      if (backdrop) backdrop.classList.remove('active');
+
+      ['bookshelf', 'cache', 'api', 'skin'].forEach(n => {
+        const panel = document.getElementById(`tab-${n}`);
+        if (panel) panel.classList.remove('active');
+      });
+
+      updateNavTabHighlight('reader');
+
+      if (wasOpen && Math.abs(window.scrollY - savedReaderScrollY) > 2) {
+        window.scrollTo(0, savedReaderScrollY);
+        requestAnimationFrame(() => window.scrollTo(0, savedReaderScrollY));
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeFloatingTab) {
+        closeFloatingTab();
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      if (activeFloatingTab || !currentBookId) return;
+      const y = Math.round(window.scrollY);
+      savedReaderScrollY = y;
+      if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(() => {
+        if (!activeFloatingTab && currentBookId) {
+          safeLocalSet('jiangjiang_scroll_' + currentBookId, String(Math.round(window.scrollY)));
+        }
+      }, 180);
+    }, { passive: true });
 
     function showToast(msg) {
       const box = document.getElementById('toast-box');

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/tts&chat_history.html" },
+    { "source": "/tts", "destination": "/tts&chat_history.html" }
+  ]
+}

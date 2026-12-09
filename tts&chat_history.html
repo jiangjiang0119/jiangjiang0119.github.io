@@ -545,6 +545,51 @@
       color: #fff;
     }
 
+    .tts-redo-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 5px;
+      gap: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(168, 24, 34, 0.28);
+      background: rgba(255, 248, 250, 0.92);
+      color: var(--crimson);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: all 0.15s ease;
+    }
+    .tts-redo-mini svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+    .tts-redo-mini:hover {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    .api-master-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(32, 136, 67, 0.3);
+      background: radial-gradient(circle at 10% 50%, rgba(232, 250, 238, 0.75) 0%, rgba(255, 255, 255, 0.9) 100%);
+      transition: all 0.2s ease;
+    }
+    .api-master-bar.is-locked {
+      border-color: rgba(168, 24, 34, 0.32);
+      background: radial-gradient(circle at 10% 50%, rgba(252, 236, 242, 0.8) 0%, rgba(255, 255, 255, 0.92) 100%);
+    }
+
     @keyframes pulse-soft {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.08); }
@@ -867,7 +912,26 @@
     <!-- ==================== 菜单4：独立语音 API 配置 ==================== -->
     <section id="tab-api" class="tab-panel">
       <div class="glass-card">
-        <h3 style="font-size:15px; margin-bottom:8px;">🔑 火山引擎 · 豆包语音合成模型 API 配置</h3>
+        <h3 style="font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>火山引擎 · 豆包语音合成模型 API 配置</span>
+        </h3>
+
+        <!-- 火山联网合成物理总开关（防误触扣费 + 可亲自验证本地缓存） -->
+        <div class="api-master-bar" id="api-master-bar">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:13px; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:5px;" id="api-master-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cached-color)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>火山联网合成总开关：已开启</span>
+            </div>
+            <div class="form-hint" id="api-master-desc" style="margin-top:2px;">绿色小喇叭 100% 走本地缓存 0 消耗；关掉此开关可彻底切断联网，防误触红色小喇叭扣字数。</div>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer; flex-shrink:0; font-weight:600;">
+            <input type="checkbox" id="cfg-api-enable" checked onchange="onApiEnableChange()" />
+            <span id="api-master-btn-text">允许联网</span>
+          </label>
+        </div>
+
         <div class="form-grid">
           <div class="form-item">
             <label class="form-label">AppID (应用ID)</label>
@@ -882,7 +946,7 @@
               <span>音色 ID (Voice Type)</span>
               <span style="color:var(--crimson); font-weight:normal;">默认傲娇霸总音</span>
             </label>
-            <input type="text" id="cfg-voice" class="input-ctrl" value="zh_male_aojiaobazong_moon_bigtts" oninput="saveConfig(); renderCurrentPage();" />
+            <input type="text" id="cfg-voice" class="input-ctrl" value="zh_male_aojiaobazong_moon_bigtts" oninput="saveConfig(); refreshAllVisibleInlineButtons();" />
           </div>
           <div class="form-item">
             <label class="form-label">业务集群 (Cluster)</label>
@@ -890,28 +954,39 @@
           </div>
           <div class="form-item">
             <label class="form-label">
-              <span>语速调节 (Speed)</span>
+              <span>语速调节 (改语速不会清空已缓存的绿喇叭)</span>
               <span id="speed-val-label">1.0x</span>
             </label>
-            <input type="range" id="cfg-speed" min="0.7" max="1.4" step="0.05" value="1.0" oninput="document.getElementById('speed-val-label').innerText=this.value+'x'; saveConfig(); renderCurrentPage();" />
+            <input type="range" id="cfg-speed" min="0.7" max="1.4" step="0.05" value="1.0" oninput="document.getElementById('speed-val-label').innerText=this.value+'x'; saveConfig(); refreshAllVisibleInlineButtons();" />
           </div>
           <div class="form-item">
             <label class="form-label">纯网页连接通道 (解决浏览器跨域拦截)</label>
             <select id="cfg-proxy-mode" class="select-ctrl" onchange="saveConfig()">
-              <option value="auto" selected>智能模式 (自动走内置或专属 Vercel 中转通道)</option>
-              <option value="custom">自定义专属中转地址 (粘贴 Vercel 网址即可)</option>
+              <option value="auto" selected>智能模式 (自动走内置或专属中转通道)</option>
+              <option value="custom">自定义专属中转地址</option>
               <option value="direct">仅直连火山官方接口</option>
             </select>
           </div>
         </div>
 
         <div class="form-item" id="custom-endpoint-box" style="margin-top:8px; display:none;">
-          <label class="form-label">专属中转网址 (填你的 Vercel 网址即可，也能继续在 GitHub 网页听)</label>
-          <input type="text" id="cfg-custom-url" class="input-ctrl" placeholder="例如 https://你的项目名.vercel.app" oninput="saveConfig()" />
+          <label class="form-label">专属中转网址 (默认已自动接通，无需填写)</label>
+          <input type="text" id="cfg-custom-url" class="input-ctrl" placeholder="留空即可自动走专属中转" oninput="saveConfig()" />
+        </div>
+
+        <!-- 智能剔除无用标点省字数 -->
+        <div class="form-item" style="margin-top:10px; padding:7px 10px; border-radius:var(--radius-sm); background:var(--lilac-mist); border:1px solid var(--border-soft);">
+          <label class="form-label" style="cursor:pointer; margin:0;">
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              <span>智能省字数（发给火山前自动剔除开头省略号与句尾句号，保留问号/逗号语气；屏幕原文不变）</span>
+            </span>
+            <input type="checkbox" id="cfg-trim-punct" checked onchange="saveConfig()" />
+          </label>
         </div>
 
         <!-- 同音字防拦截词典 -->
-        <div class="form-item" style="margin-top:10px;">
+        <div class="form-item" style="margin-top:8px;">
           <label class="form-label">
             <span>🛡️ 语音同音字隐形替换（仅发给语音接口时替换，屏幕原文不变）</span>
             <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
@@ -995,6 +1070,9 @@
     const SVG_SPEAKER_CACHED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
     const SVG_LOADING = `<svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
     const SVG_DOWNLOAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+    const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`;
+    const SVG_SHIELD_OK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cached-color)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    const SVG_SHIELD_LOCK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
     const SVG_CHEVRON = `<svg class="status-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     /********************************************************************
@@ -1004,6 +1082,7 @@
     const DB_VERSION = 1;
     const STORE_KEYS = { books: 'id', audio_cache: 'hash', assets: 'key' };
     const memoryStore = { books: new Map(), audio_cache: new Map(), assets: new Map() };
+    let cachedRecordsByTextHash = new Map();
     let dbInstance = null;
     let idbDisabled = false;
 
@@ -1243,15 +1322,13 @@
      * 5. 智能台词提取 + 纯净状态栏默认折叠（无多余中文释义、无浅粉色底框）
      ********************************************************************/
     function computeTextHash(text) {
-      const voice = (document.getElementById('cfg-voice')?.value || 'zh_male_aojiaobazong_moon_bigtts').trim();
-      const speed = (document.getElementById('cfg-speed')?.value || '1.0').trim();
-      const str = `${voice}_${speed}_${text.trim()}`;
+      const str = (text || '').trim();
       let h = 2166136261 >>> 0;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
         h = Math.imul(h, 16777619);
       }
-      return 'tts_' + (h >>> 0).toString(16);
+      return 'txt_' + (h >>> 0).toString(16);
     }
 
     function isStatusBarHeader(line) {
@@ -1379,20 +1456,46 @@
       return bodyHTML + statusHTML;
     }
 
-    // 纯 SVG 小喇叭按钮组（不带任何多余中文文字）
+    function doesCachedSpeedOrVoiceDiffer(record) {
+      if (!record) return false;
+      const curSpeed = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const recSpeed = parseFloat(record.speedRatio || '1.0');
+      if (!isNaN(curSpeed) && !isNaN(recSpeed) && Math.abs(curSpeed - recSpeed) > 0.005) {
+        return true;
+      }
+      const curVoice = (document.getElementById('cfg-voice')?.value || 'zh_male_aojiaobazong_moon_bigtts').trim();
+      const recVoice = (record.voiceType || '').trim();
+      if (recVoice && curVoice && recVoice !== curVoice) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildInlineGroupInnerHTML(hash) {
+      const rec = cachedRecordsByTextHash.get(hash);
+      const isCached = Boolean(rec) || cachedHashes.has(hash);
+      const isPlaying = currentPlayingHash === hash;
+      const btnClass = ['tts-btn', isCached ? 'is-cached' : '', isPlaying ? 'is-playing' : ''].filter(Boolean).join(' ');
+      const dlMiniBtn = isCached
+        ? `<button class="tts-dl-mini" onclick="downloadCachedAudio('${hash}', event)" title="下载MP3">${SVG_DOWNLOAD}</button>`
+        : '';
+      let redoMiniBtn = '';
+      if (isCached && !isOfflineKeepsakeMode && doesCachedSpeedOrVoiceDiffer(rec)) {
+        const curSpd = document.getElementById('cfg-speed')?.value || '1.0';
+        const oldSpd = rec && rec.speedRatio ? rec.speedRatio : '旧';
+        redoMiniBtn = `<button class="tts-redo-mini" onclick="resynthesizeAtNewSpeed('${hash}', event)" title="原缓存 ${oldSpd}x，点此按 ${curSpd}x 重录覆盖">${SVG_REDO}<span>${curSpd}x</span></button>`;
+      }
+      return `<button class="${btnClass}" id="btn-${hash}" onclick="playOrSynthesize('${hash}', event)">${isCached ? SVG_SPEAKER_CACHED : SVG_SPEAKER}</button>${dlMiniBtn}${redoMiniBtn}`;
+    }
+
+    // 纯 SVG 小喇叭按钮组（改语速后绿喇叭不消失，可免费听旧语速或自选重录覆盖）
     function buildOnlyInlineButtonHTML(cleanTextForTts) {
       const hash = computeTextHash(cleanTextForTts);
       dialogueRegistry[hash] = {
         displayText: cleanTextForTts,
         cleanText: cleanTextForTts
       };
-      const isCached = cachedHashes.has(hash);
-      const isPlaying = currentPlayingHash === hash;
-      const btnClass = ['tts-btn', isCached ? 'is-cached' : '', isPlaying ? 'is-playing' : ''].filter(Boolean).join(' ');
-      const dlMiniBtn = isCached
-        ? `<button class="tts-dl-mini" onclick="downloadCachedAudio('${hash}', event)" title="下载MP3">${SVG_DOWNLOAD}</button>`
-        : '';
-      return `<span class="tts-inline-group" id="group-${hash}"><button class="${btnClass}" id="btn-${hash}" onclick="playOrSynthesize('${hash}', event)">${isCached ? SVG_SPEAKER_CACHED : SVG_SPEAKER}</button>${dlMiniBtn}</span>`;
+      return `<span class="tts-inline-group" id="group-${hash}" data-tts-hash="${hash}">${buildInlineGroupInnerHTML(hash)}</span>`;
     }
 
     function buildDialogueSpanHTML(displayText, cleanTextForTts) {
@@ -1407,7 +1510,7 @@
     }
 
     /********************************************************************
-     * 6. 火山引擎 TTS 接口调用 + 自动 IndexedDB 本地缓存
+     * 6. 火山引擎 TTS 接口调用 + 物理联网总开关 + 智能省标点 + 本地缓存
      ********************************************************************/
     function applyHomophoneFilter(text) {
       const enabled = document.getElementById('cfg-homophone-enable')?.checked;
@@ -1424,16 +1527,69 @@
       return result;
     }
 
-    async function playOrSynthesize(hash, event, rethrowOnError = false) {
+    // 智能剔除纯吃字数又不影响语气的首尾废标点（绝不用空格代替，因为空格也算1个计费字符）
+    function trimWastedPunctuation(text) {
+      const enabled = document.getElementById('cfg-trim-punct')?.checked ?? true;
+      if (!enabled) return text;
+      let s = (text || '').trim();
+      s = s.replace(/^[.。…—\-~～“"‘'、，,\s]+/, '');
+      s = s.replace(/(?:…+|\.{2,})/g, '，');
+      s = s.replace(/—{2,}/g, '，');
+      s = s.replace(/[.。…—\-~～“”"‘’'、，,\s]+$/, '');
+      return s.trim() || (text || '').trim();
+    }
+
+    async function findCachedRecord(hash) {
+      if (cachedRecordsByTextHash.has(hash)) {
+        return cachedRecordsByTextHash.get(hash);
+      }
+      const direct = await dbGet('audio_cache', hash);
+      if (direct && direct.audioBase64) {
+        cachedRecordsByTextHash.set(hash, direct);
+        return direct;
+      }
+      return undefined;
+    }
+
+    async function resynthesizeAtNewSpeed(hash, event) {
       if (event) event.stopPropagation();
-      const item = dialogueRegistry[hash];
+      const apiEnabled = document.getElementById('cfg-api-enable')?.checked ?? true;
+      if (!apiEnabled) {
+        showToast('当前已关闭【火山联网总开关】，0 扣费保护中！如需重录请先在【语音API】开启联网~');
+        return false;
+      }
+      const rec = await findCachedRecord(hash);
+      const oldSpd = rec && rec.speedRatio ? rec.speedRatio + 'x' : '原语速';
+      const newSpd = (document.getElementById('cfg-speed')?.value || '1.0') + 'x';
+      const ok = window.confirm(`这句台词已有 ${oldSpd} 的本地缓存（直接点绿色小喇叭可 0 消耗免费听）。\n\n确定要消耗火山字数，按新设置 (${newSpd}) 重新合成并覆盖它吗？`);
+      if (!ok) return false;
+      return playOrSynthesize(hash, null, false, true);
+    }
+
+    async function playOrSynthesize(hash, event, rethrowOnError = false, forceOverwrite = false) {
+      if (event) event.stopPropagation();
+      let item = dialogueRegistry[hash];
+      const existingRec = await findCachedRecord(hash);
+      if (!item && existingRec) {
+        item = { displayText: existingRec.text, cleanText: existingRec.text };
+        dialogueRegistry[hash] = item;
+      }
       if (!item) return false;
 
-      const cachedRecord = await dbGet('audio_cache', hash);
-      if (cachedRecord && cachedRecord.audioBase64) {
+      // 第一优先级：只要不是手动点“重录覆盖”，有本地缓存一律 0 联网直接播放！（哪怕关了火山联网开关也能播）
+      if (!forceOverwrite && existingRec && existingRec.audioBase64) {
         cachedHashes.add(hash);
-        playBase64Audio(hash, cachedRecord.audioBase64, item.cleanText);
+        playBase64Audio(hash, existingRec.audioBase64, item.cleanText);
         return true;
+      }
+
+      // 第二优先级：物理联网锁检查！关闭时彻底切断火山请求，防止任何误触扣字数
+      const apiEnabled = document.getElementById('cfg-api-enable')?.checked ?? true;
+      if (!apiEnabled) {
+        const lockMsg = '已关闭【火山联网总开关】（纯本地 0 扣费保护中），当前仅播放绿色已缓存语音~';
+        showToast(lockMsg);
+        if (rethrowOnError) throw new Error(lockMsg);
+        return false;
       }
 
       const appid = (document.getElementById('cfg-appid')?.value || '').trim();
@@ -1457,7 +1613,7 @@
       }
 
       try {
-        const textToSpeak = applyHomophoneFilter(item.cleanText);
+        const textToSpeak = trimWastedPunctuation(applyHomophoneFilter(item.cleanText));
         const audioBase64 = await requestVolcengineTTS({
           appid,
           token,
@@ -1467,30 +1623,34 @@
           text: textToSpeak
         });
 
+        // 如果是覆盖旧语速记录，清理旧的异名 legacy hash 避免重复占用
+        if (existingRec && existingRec.hash && existingRec.hash !== hash) {
+          await dbDelete('audio_cache', existingRec.hash);
+        }
+
         const currentBook = allBooks.find(b => b.id === currentBookId);
         const cacheEntry = {
           hash,
           text: item.cleanText,
           voiceType,
           speedRatio,
+          sentCharCount: textToSpeak.length,
           audioBase64,
           bookTitle: currentBook ? currentBook.title : '默认记录',
           createdAt: new Date().toLocaleString()
         };
         await dbPut('audio_cache', cacheEntry);
+        cachedRecordsByTextHash.set(hash, cacheEntry);
         cachedHashes.add(hash);
-        updateCacheBadge();
+        await updateCacheBadge();
 
         refreshInlineButtonUI(hash);
-        showToast('已合成并自动缓存至本地仓库！');
+        showToast(forceOverwrite ? `已按 ${speedRatio}x 重新合成并覆盖缓存（实发 ${textToSpeak.length} 字）` : `已合成并永久缓存（实发 ${textToSpeak.length} 字，重复听 0 消耗）`);
         playBase64Audio(hash, audioBase64, item.cleanText);
         return true;
       } catch (err) {
         console.error('TTS 合成失败:', err);
-        if (btnEl) {
-          btnEl.classList.remove('is-loading');
-          btnEl.innerHTML = SVG_SPEAKER;
-        }
+        refreshInlineButtonUI(hash);
         showToast('语音合成失败: ' + (err.message || '请检查配置或专属中转通道'));
         if (rethrowOnError) throw err;
         return false;
@@ -1602,21 +1762,28 @@
       }
 
       if (window.location.hostname.endsWith('github.io') && !customEndpoint) {
-        throw new Error('GitHub 纯静态页被浏览器跨域拦截啦，请打开 Vercel 专属网址使用，或在下方填入你的 Vercel 网址~');
+        throw new Error('GitHub 纯静态页被浏览器跨域拦截啦，请检查专属中转通道~');
       }
       throw lastError || new Error('无法连接火山引擎接口');
     }
 
     function refreshInlineButtonUI(hash) {
-      const groupEl = document.getElementById(`group-${hash}`);
-      if (!groupEl) return;
-      const isCached = cachedHashes.has(hash);
-      const isPlaying = currentPlayingHash === hash;
-      const btnClass = ['tts-btn', isCached ? 'is-cached' : '', isPlaying ? 'is-playing' : ''].filter(Boolean).join(' ');
-      const dlMiniBtn = isCached
-        ? `<button class="tts-dl-mini" onclick="downloadCachedAudio('${hash}', event)" title="下载MP3">${SVG_DOWNLOAD}</button>`
-        : '';
-      groupEl.innerHTML = `<button class="${btnClass}" id="btn-${hash}" onclick="playOrSynthesize('${hash}', event)">${isCached ? SVG_SPEAKER_CACHED : SVG_SPEAKER}</button>${dlMiniBtn}`;
+      const groups = document.querySelectorAll(`.tts-inline-group[data-tts-hash="${hash}"]`);
+      if (groups.length > 0) {
+        const html = buildInlineGroupInnerHTML(hash);
+        groups.forEach(el => { el.innerHTML = html; });
+        return;
+      }
+      const single = document.getElementById(`group-${hash}`);
+      if (single) single.innerHTML = buildInlineGroupInnerHTML(hash);
+    }
+
+    function refreshAllVisibleInlineButtons() {
+      const groups = document.querySelectorAll('.tts-inline-group[data-tts-hash]');
+      groups.forEach(el => {
+        const h = el.getAttribute('data-tts-hash');
+        if (h) el.innerHTML = buildInlineGroupInnerHTML(h);
+      });
     }
 
     /********************************************************************
@@ -1672,7 +1839,7 @@
 
     async function downloadCachedAudio(hash, event) {
       if (event) event.stopPropagation();
-      const record = await dbGet('audio_cache', hash);
+      const record = await findCachedRecord(hash);
       if (!record || !record.audioBase64) {
         showToast('未找到该条语音缓存');
         return;
@@ -1982,11 +2149,31 @@
     }
 
     async function updateCacheBadge() {
-      const allCached = await dbGetAll('audio_cache');
-      cachedHashes = new Set(allCached.map(item => item.hash));
-      document.getElementById('cache-count-badge').innerText = allCached.length;
-      renderCacheListUI(allCached);
-      refreshStorageQuotaUI(allCached);
+      const rawCached = await dbGetAll('audio_cache');
+      const curSpeed = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const mapByText = new Map();
+
+      for (const item of rawCached) {
+        if (!item || !item.text) continue;
+        const tHash = computeTextHash(item.text);
+        const prev = mapByText.get(tHash);
+        if (!prev) {
+          mapByText.set(tHash, item);
+        } else {
+          // 如果同一句话历史上录过多个语速版本，优先展示与当前滑块语速一致或更新的一条
+          const itemMatchesCur = Math.abs(parseFloat(item.speedRatio || '1.0') - curSpeed) < 0.005;
+          if (itemMatchesCur || item.hash === tHash) {
+            mapByText.set(tHash, item);
+          }
+        }
+      }
+
+      cachedRecordsByTextHash = mapByText;
+      cachedHashes = new Set(mapByText.keys());
+      const dedupedList = Array.from(mapByText.entries()).map(([tHash, item]) => ({ ...item, textHash: tHash }));
+      document.getElementById('cache-count-badge').innerText = dedupedList.length;
+      renderCacheListUI(dedupedList);
+      refreshStorageQuotaUI(rawCached);
     }
 
     function renderCacheListUI(allCached) {
@@ -1997,28 +2184,38 @@
       }
 
       container.innerHTML = allCached.map(item => {
-        dialogueRegistry[item.hash] = { displayText: item.text, cleanText: item.text };
+        const tHash = item.textHash || computeTextHash(item.text);
+        dialogueRegistry[tHash] = { displayText: item.text, cleanText: item.text };
+        const spdTag = item.speedRatio ? `${item.speedRatio}x` : '1.0x';
         return `
           <div class="list-item">
             <div class="item-meta">
               <div class="item-title" style="color:var(--crimson); white-space:normal;">${escapeHTML(item.text)}</div>
-              <div class="item-sub">${escapeHTML(item.bookTitle || '聊天记录')} · ${item.createdAt || ''}</div>
+              <div class="item-sub">语速 ${escapeHTML(String(spdTag))} · ${escapeHTML(item.bookTitle || '聊天记录')} · ${item.createdAt || ''}</div>
             </div>
             <div style="display:flex; gap:5px; flex-shrink:0;">
-              <button class="btn btn-sm btn-primary" onclick="playOrSynthesize('${item.hash}')">${SVG_SPEAKER}</button>
-              <button class="btn btn-sm" onclick="downloadCachedAudio('${item.hash}')">${SVG_DOWNLOAD}</button>
-              <button class="btn btn-sm" onclick="deleteSingleCache('${item.hash}')">删除</button>
+              <button class="btn btn-sm btn-primary" onclick="playOrSynthesize('${tHash}')">${SVG_SPEAKER}</button>
+              <button class="btn btn-sm" onclick="downloadCachedAudio('${tHash}')">${SVG_DOWNLOAD}</button>
+              <button class="btn btn-sm" onclick="deleteSingleCache('${tHash}')">删除</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function deleteSingleCache(hash) {
-      await dbDelete('audio_cache', hash);
-      cachedHashes.delete(hash);
+    async function deleteSingleCache(targetHash) {
+      const rawCached = await dbGetAll('audio_cache');
+      for (const item of rawCached) {
+        if (!item) continue;
+        const tHash = item.text ? computeTextHash(item.text) : '';
+        if (item.hash === targetHash || tHash === targetHash) {
+          await dbDelete('audio_cache', item.hash);
+        }
+      }
+      cachedRecordsByTextHash.delete(targetHash);
+      cachedHashes.delete(targetHash);
       await updateCacheBadge();
-      renderCurrentPage();
+      refreshAllVisibleInlineButtons();
       showToast('已删除该条语音缓存');
     }
 
@@ -2184,12 +2381,42 @@
      * 10. 装扮、配置持久化 & 离线珍藏包自动装载
      ********************************************************************/
     function updateCustomBoxVisibility(proxyMode, customUrl) {
-      const shouldShow = proxyMode === 'custom' || Boolean((customUrl || '').trim()) || window.location.hostname.endsWith('github.io');
+      const shouldShow = proxyMode === 'custom' || Boolean((customUrl || '').trim());
       document.getElementById('custom-endpoint-box').style.display = shouldShow ? 'flex' : 'none';
     }
 
+    function updateApiMasterBarUI(enabled) {
+      const bar = document.getElementById('api-master-bar');
+      const titleEl = document.getElementById('api-master-title');
+      const descEl = document.getElementById('api-master-desc');
+      const btnTextEl = document.getElementById('api-master-btn-text');
+      if (!bar || !titleEl || !descEl || !btnTextEl) return;
+      if (enabled) {
+        bar.classList.remove('is-locked');
+        titleEl.innerHTML = `${SVG_SHIELD_OK}<span>火山联网合成总开关：已开启</span>`;
+        descEl.innerText = '绿色小喇叭 100% 走本地缓存 0 消耗；关掉此开关可彻底切断联网，防误触红色小喇叭扣字数。';
+        btnTextEl.innerText = '允许联网';
+      } else {
+        bar.classList.add('is-locked');
+        titleEl.innerHTML = `${SVG_SHIELD_LOCK}<span style="color:var(--crimson);">火山联网合成总开关：已关闭（纯本地 0 扣费锁死中）</span>`;
+        descEl.innerText = '已彻底切断火山请求！此时点绿色小喇叭照样能发声，误触红色小喇叭绝不扣一分字数。';
+        btnTextEl.innerText = '已锁死';
+      }
+    }
+
+    function onApiEnableChange() {
+      const enabled = document.getElementById('cfg-api-enable').checked;
+      updateApiMasterBarUI(enabled);
+      saveConfig();
+      showToast(enabled ? '已开启火山联网合成（绿色已缓存语音仍 0 消耗）' : '已关闭火山联网开关！进入纯本地 0 扣费安全模式');
+    }
+
     function saveConfig() {
+      const apiEnable = document.getElementById('cfg-api-enable') ? document.getElementById('cfg-api-enable').checked : true;
+      const trimPunct = document.getElementById('cfg-trim-punct') ? document.getElementById('cfg-trim-punct').checked : true;
       const cfg = {
+        apiEnable,
+        trimPunct,
         appid: document.getElementById('cfg-appid').value,
         token: document.getElementById('cfg-token').value,
         voice: document.getElementById('cfg-voice').value,
@@ -2204,6 +2431,7 @@
         glassAlpha: document.getElementById('cfg-glass-alpha').value
       };
       updateCustomBoxVisibility(cfg.proxyMode, cfg.customUrl);
+      updateApiMasterBarUI(apiEnable);
       safeLocalSet('jiangjiang_tavern_cfg_v3', JSON.stringify(cfg));
     }
 
@@ -2212,9 +2440,21 @@
         const raw = safeLocalGet('jiangjiang_tavern_cfg_v3') || safeLocalGet('jiangjiang_tavern_cfg_v2') || safeLocalGet('jiangjiang_tavern_cfg');
         if (!raw) {
           updateCustomBoxVisibility('auto', '');
+          updateApiMasterBarUI(true);
           return;
         }
         const cfg = JSON.parse(raw);
+        const apiEnable = typeof cfg.apiEnable === 'boolean' ? cfg.apiEnable : true;
+        if (document.getElementById('cfg-api-enable')) {
+          document.getElementById('cfg-api-enable').checked = apiEnable;
+        }
+        updateApiMasterBarUI(apiEnable);
+
+        const trimPunct = typeof cfg.trimPunct === 'boolean' ? cfg.trimPunct : true;
+        if (document.getElementById('cfg-trim-punct')) {
+          document.getElementById('cfg-trim-punct').checked = trimPunct;
+        }
+
         if (cfg.appid) document.getElementById('cfg-appid').value = cfg.appid;
         if (cfg.token) document.getElementById('cfg-token').value = cfg.token;
         if (!isOfflineKeepsakeMode) {
@@ -2241,6 +2481,7 @@
         }
       } catch (e) {
         updateCustomBoxVisibility('auto', '');
+        updateApiMasterBarUI(true);
       }
     }
 

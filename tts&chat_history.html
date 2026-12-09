@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="专属回忆酒馆" />
   <title>池衿宴 & 绛绛 · 专属回忆酒馆</title>
   <style>
     :root {
@@ -825,20 +828,31 @@
     <!-- ==================== 菜单3：语音缓存库 & 打包下载 ==================== -->
     <section id="tab-cache" class="tab-panel">
       <div class="glass-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <div>
-            <h3 style="font-size:15px;">🎧 池衿宴语音本地缓存库</h3>
-            <p class="form-hint">已合成过的台词永久保存在本地，重复点播 0 消耗！可单句下载 MP3，或打包导出备份。</p>
+            <h3 style="font-size:15px; display:flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              <span>池衿宴语音本地缓存库</span>
+            </h3>
+            <p class="form-hint">台词按文字自动匹配，更新加长版 TXT 无需重录！可导出带界面的离线珍藏网页，随时点绿喇叭直听。</p>
+            <div id="storage-quota-bar" style="margin-top:5px; display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:var(--radius-sm); background:var(--lilac-mist); border:1px solid var(--border-soft); font-size:11.5px; color:var(--lilac-text);">
+              <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span id="storage-quota-text">正在检测本地缓存空间...</span>
+            </div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="exportAllCacheBundle()">
+            <button class="btn btn-primary btn-sm" onclick="exportOfflineHtmlKeepsake()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 8.5c-1.2-1.4-3.5-1.1-3.5 1 0 2 3.5 4 3.5 4s3.5-2 3.5-4c0-2.1-2.3-2.4-3.5-1z"/></svg>
+              <span>导出离线珍藏网页 (.html)</span>
+            </button>
+            <button class="btn btn-sm" onclick="exportAllCacheBundle()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>打包导出语音+书架存档</span>
+              <span>导出存档包 (.json)</span>
             </button>
             <label class="btn btn-sm" style="cursor:pointer;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>导入存档包</span>
-              <input type="file" accept=".json" style="display:none" onchange="importCacheBundle(event)" />
+              <span>导入存档 / 珍藏网页</span>
+              <input type="file" accept=".json,.html,.htm" style="display:none" onchange="importCacheBundle(event)" />
             </label>
             <button class="btn btn-sm" onclick="batchDownloadAllMp3()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -972,6 +986,7 @@
     <audio id="global-audio" style="display:none;"></audio>
   </div>
 
+  <script id="offline-keepsake-data" type="application/json"></script>
   <script>
     /********************************************************************
      * 1. 纯净 SVG 图标（小喇叭、已缓存声波、加载中、下载、箭头）
@@ -983,73 +998,130 @@
     const SVG_CHEVRON = `<svg class="status-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     /********************************************************************
-     * 2. IndexedDB 本地永久仓库
+     * 2. IndexedDB 本地永久仓库 + 内存兜底（兼容 iOS 文件预览离线直听）
      ********************************************************************/
     const DB_NAME = 'JiangJiang_ChiJinyan_TavernDB_v2';
     const DB_VERSION = 1;
+    const STORE_KEYS = { books: 'id', audio_cache: 'hash', assets: 'key' };
+    const memoryStore = { books: new Map(), audio_cache: new Map(), assets: new Map() };
     let dbInstance = null;
+    let idbDisabled = false;
 
     function openDB() {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         if (dbInstance) return resolve(dbInstance);
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains('books')) {
-            db.createObjectStore('books', { keyPath: 'id' });
-          }
-          if (!db.objectStoreNames.contains('audio_cache')) {
-            db.createObjectStore('audio_cache', { keyPath: 'hash' });
-          }
-          if (!db.objectStoreNames.contains('assets')) {
-            db.createObjectStore('assets', { keyPath: 'key' });
-          }
-        };
-        req.onsuccess = (e) => {
-          dbInstance = e.target.result;
-          resolve(dbInstance);
-        };
-        req.onerror = (e) => reject(e.target.error);
+        if (idbDisabled || typeof indexedDB === 'undefined') {
+          idbDisabled = true;
+          return resolve(null);
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('books')) {
+              db.createObjectStore('books', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('audio_cache')) {
+              db.createObjectStore('audio_cache', { keyPath: 'hash' });
+            }
+            if (!db.objectStoreNames.contains('assets')) {
+              db.createObjectStore('assets', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => {
+            idbDisabled = true;
+            resolve(null);
+          };
+        } catch (err) {
+          idbDisabled = true;
+          resolve(null);
+        }
       });
     }
 
     async function dbPut(storeName, data) {
+      const kp = STORE_KEYS[storeName];
+      if (kp && data && data[kp] !== undefined) {
+        memoryStore[storeName].set(data[kp], data);
+      }
       const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        tx.objectStore(storeName).put(data);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = (e) => reject(e.target.error);
+      if (!db) return true;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(data);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(true);
+        } catch (e) {
+          resolve(true);
+        }
       });
     }
 
     async function dbGet(storeName, key) {
+      if (memoryStore[storeName]?.has(key)) {
+        return memoryStore[storeName].get(key);
+      }
       const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const req = tx.objectStore(storeName).get(key);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = (e) => reject(e.target.error);
+      if (!db) return undefined;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => {
+            if (req.result) memoryStore[storeName].set(key, req.result);
+            resolve(req.result);
+          };
+          req.onerror = () => resolve(undefined);
+        } catch (e) {
+          resolve(undefined);
+        }
       });
     }
 
     async function dbGetAll(storeName) {
+      const kp = STORE_KEYS[storeName];
+      const merged = new Map(memoryStore[storeName]);
       const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const req = tx.objectStore(storeName).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = (e) => reject(e.target.error);
+      if (!db) return Array.from(merged.values());
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            for (const item of list) {
+              if (kp && item && item[kp] !== undefined) {
+                merged.set(item[kp], item);
+                memoryStore[storeName].set(item[kp], item);
+              }
+            }
+            resolve(Array.from(merged.values()));
+          };
+          req.onerror = () => resolve(Array.from(merged.values()));
+        } catch (e) {
+          resolve(Array.from(merged.values()));
+        }
       });
     }
 
     async function dbDelete(storeName, key) {
+      memoryStore[storeName]?.delete(key);
       const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        tx.objectStore(storeName).delete(key);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = (e) => reject(e.target.error);
+      if (!db) return true;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(true);
+        } catch (e) {
+          resolve(true);
+        }
       });
     }
 
@@ -1630,30 +1702,84 @@
     /********************************************************************
      * 8. TXT 书架管理、分页与搜索
      ********************************************************************/
+    const localMemFallback = new Map();
+    let isOfflineKeepsakeMode = false;
+    let persistenceRequested = false;
+
+    function safeLocalGet(key) {
+      try {
+        const v = localStorage.getItem(key);
+        if (v !== null) return v;
+      } catch (e) {}
+      return localMemFallback.has(key) ? localMemFallback.get(key) : null;
+    }
+
+    function safeLocalSet(key, val) {
+      localMemFallback.set(key, String(val));
+      try {
+        localStorage.setItem(key, String(val));
+      } catch (e) {}
+    }
+
+    async function tryRequestPersistentStorage() {
+      if (persistenceRequested) return;
+      persistenceRequested = true;
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
+
     async function handleTxtUpload(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
+      tryRequestPersistentStorage();
+
+      allBooks = await dbGetAll('books');
+      let updatedCount = 0;
+      let addedCount = 0;
+      let lastTargetId = currentBookId;
+      let lastTitle = '';
 
       for (const file of files) {
         const text = await file.text();
-        const bookId = 'book_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        const bookObj = {
-          id: bookId,
-          title: file.name,
-          sizeKB: (file.size / 1024).toFixed(2),
-          content: text,
-          updatedAt: new Date().toLocaleString()
-        };
-        await dbPut('books', bookObj);
-        allBooks.unshift(bookObj);
-        currentBookId = bookId;
+        lastTitle = file.name;
+        const existing = allBooks.find(b => b.id !== 'book_sample_chijinyan' && b.title === file.name);
+        if (existing) {
+          existing.content = text;
+          existing.sizeKB = (file.size / 1024).toFixed(2);
+          existing.updatedAt = new Date().toLocaleString();
+          await dbPut('books', existing);
+          lastTargetId = existing.id;
+          updatedCount++;
+        } else {
+          const bookId = 'book_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const bookObj = {
+            id: bookId,
+            title: file.name,
+            sizeKB: (file.size / 1024).toFixed(2),
+            content: text,
+            updatedAt: new Date().toLocaleString()
+          };
+          await dbPut('books', bookObj);
+          allBooks.unshift(bookObj);
+          lastTargetId = bookId;
+          addedCount++;
+        }
       }
 
+      currentBookId = lastTargetId;
       event.target.value = '';
       await refreshBookshelfUI();
-      selectBook(currentBookId);
+      selectBook(currentBookId, true);
       switchTab('reader');
-      showToast(`已成功导入 ${files.length} 个 TXT 记录到本地书架！`);
+
+      if (updatedCount > 0 && addedCount === 0) {
+        showToast(`已无缝续更《${lastTitle}》并保留页码，之前听过的台词已自动点亮绿喇叭！`);
+      } else {
+        showToast(`已导入 ${files.length} 本记录，之前听过的相同台词已全部自动点亮绿喇叭！`);
+      }
     }
 
     async function refreshBookshelfUI() {
@@ -1674,7 +1800,7 @@
 
       const selector = document.getElementById('book-selector');
       if (!currentBookId) {
-        const savedBookId = localStorage.getItem('jiangjiang_last_book_id');
+        const savedBookId = safeLocalGet('jiangjiang_last_book_id');
         if (savedBookId && allBooks.some(b => b.id === savedBookId)) {
           currentBookId = savedBookId;
         }
@@ -1712,19 +1838,24 @@
       if (currentBookId === bookId) currentBookId = null;
       await refreshBookshelfUI();
       selectBook(currentBookId);
-      showToast('已从本地书架移除该记录');
+      showToast('已从书架移除该文本（已缓存的语音仍安全保留）');
     }
 
-    function selectBook(bookId) {
+    function selectBook(bookId, restoreSavedPage = true) {
       currentBookId = bookId;
       const book = allBooks.find(b => b.id === bookId);
       if (!book) return;
-      try { localStorage.setItem('jiangjiang_last_book_id', bookId); } catch (e) {}
+      safeLocalSet('jiangjiang_last_book_id', bookId);
       document.getElementById('book-selector').value = bookId;
       document.getElementById('current-book-title-bar').innerText = `📖 ${book.title}`;
       currentMessages = parseTxtToMessages(book.content);
       filteredMessages = currentMessages;
-      currentPage = 1;
+      if (restoreSavedPage) {
+        const savedPage = parseInt(safeLocalGet('jiangjiang_page_' + bookId), 10);
+        currentPage = (!isNaN(savedPage) && savedPage >= 1) ? savedPage : 1;
+      } else {
+        currentPage = 1;
+      }
       renderCurrentPage();
       refreshBookshelfUI();
     }
@@ -1752,6 +1883,7 @@
       const next = currentPage + delta;
       if (next < 1 || next > totalPages) return;
       currentPage = next;
+      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
       renderCurrentPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1761,6 +1893,7 @@
       const val = parseInt(document.getElementById('jump-page-input').value, 10);
       if (isNaN(val)) return;
       currentPage = Math.min(totalPages, Math.max(1, val));
+      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, currentPage);
       renderCurrentPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1768,6 +1901,7 @@
     function changePageSize(newSize) {
       pageSize = parseInt(newSize, 10) || 40;
       currentPage = 1;
+      if (currentBookId) safeLocalSet('jiangjiang_page_' + currentBookId, 1);
       renderCurrentPage();
     }
 
@@ -1815,13 +1949,44 @@
     }
 
     /********************************************************************
-     * 9. 语音缓存库管理 & 打包导出/导入
+     * 9. 语音缓存库管理、空间统计 & 离线珍藏版 HTML 导出/导入
      ********************************************************************/
+    async function refreshStorageQuotaUI(allCached) {
+      const textEl = document.getElementById('storage-quota-text');
+      if (!textEl) return;
+      let audioBytes = 0;
+      for (const item of (allCached || [])) {
+        if (item && item.audioBase64) {
+          audioBytes += Math.floor(item.audioBase64.length * 0.75);
+        }
+      }
+      const audioMB = (audioBytes / (1024 * 1024)).toFixed(2);
+      const count = (allCached || []).length;
+
+      if (isOfflineKeepsakeMode) {
+        textEl.innerText = `离线珍藏网页模式 · 已内置 ${count} 条语音 (${audioMB} MB)，无网也能永久直听`;
+        return;
+      }
+
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          if (est && est.quota) {
+            const quotaGB = (est.quota / (1024 * 1024 * 1024)).toFixed(1);
+            textEl.innerText = `本地已存 ${count} 条语音 (约 ${audioMB} MB) · 浏览器可用上限约 ${quotaGB} GB`;
+            return;
+          }
+        }
+      } catch (e) {}
+      textEl.innerText = `本地已存 ${count} 条语音 (约 ${audioMB} MB) · 建议定期导出离线珍藏网页备份`;
+    }
+
     async function updateCacheBadge() {
       const allCached = await dbGetAll('audio_cache');
       cachedHashes = new Set(allCached.map(item => item.hash));
       document.getElementById('cache-count-badge').innerText = allCached.length;
       renderCacheListUI(allCached);
+      refreshStorageQuotaUI(allCached);
     }
 
     function renderCacheListUI(allCached) {
@@ -1857,11 +2022,84 @@
       showToast('已删除该条语音缓存');
     }
 
+    async function exportOfflineHtmlKeepsake() {
+      try {
+        const allCached = await dbGetAll('audio_cache');
+        const books = await dbGetAll('books');
+        const savedAssets = await dbGetAll('assets');
+
+        const keepsakePayload = {
+          isOfflineKeepsake: true,
+          exportedAt: new Date().toISOString(),
+          config: {
+            voice: document.getElementById('cfg-voice').value,
+            cluster: document.getElementById('cfg-cluster').value,
+            speed: document.getElementById('cfg-speed').value,
+            charName: document.getElementById('cfg-char-name').value,
+            userName: document.getElementById('cfg-user-name').value,
+            glassAlpha: document.getElementById('cfg-glass-alpha').value,
+            pageSize: String(pageSize),
+            lastBookId: currentBookId,
+            lastPage: currentPage,
+            ruleAsterisk: document.getElementById('rule-asterisk').checked,
+            ruleQuotes: document.getElementById('rule-quotes').checked,
+            ruleOutsideParen: document.getElementById('rule-outside-paren').checked
+          },
+          assets: savedAssets,
+          books: books,
+          audioCache: allCached
+        };
+
+        const docClone = document.documentElement.cloneNode(true);
+        ['chat-list', 'bookshelf-list', 'cache-list', 'toast-box', 'book-selector'].forEach(id => {
+          const el = docClone.querySelector('#' + id);
+          if (el) el.innerHTML = '';
+        });
+
+        const playerClone = docClone.querySelector('#bottom-player');
+        if (playerClone) playerClone.style.display = 'none';
+        const audioClone = docClone.querySelector('#global-audio');
+        if (audioClone) audioClone.removeAttribute('src');
+
+        // 脱敏保护：绝不把火山 AppID 与 Token 写入导出的 HTML 文件中
+        const appidClone = docClone.querySelector('#cfg-appid');
+        if (appidClone) { appidClone.value = ''; appidClone.setAttribute('value', ''); }
+        const tokenClone = docClone.querySelector('#cfg-token');
+        if (tokenClone) { tokenClone.value = ''; tokenClone.setAttribute('value', ''); }
+
+        let dataScript = docClone.querySelector('#offline-keepsake-data');
+        if (!dataScript) {
+          dataScript = document.createElement('script');
+          dataScript.id = 'offline-keepsake-data';
+          dataScript.type = 'application/json';
+          docClone.querySelector('body').appendChild(dataScript);
+        }
+        dataScript.textContent = JSON.stringify(keepsakePayload).replace(/<\//g, '<\\/');
+
+        const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `池衿宴与绛绛_离线珍藏版酒馆_${dateStr}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已导出离线珍藏版网页！含 ${books.length} 本记录与 ${allCached.length} 条绿色小喇叭语音~`);
+      } catch (err) {
+        showToast('导出珍藏网页失败: ' + (err.message || err));
+      }
+    }
+
     async function exportAllCacheBundle() {
       const allCached = await dbGetAll('audio_cache');
       const books = await dbGetAll('books');
+      const savedAssets = await dbGetAll('assets');
       const bundle = {
         exportedAt: new Date().toISOString(),
+        assets: savedAssets,
         books,
         audioCache: allCached
       };
@@ -1880,21 +2118,50 @@
     async function importCacheBundle(event) {
       const file = event.target.files?.[0];
       if (!file) return;
+      tryRequestPersistentStorage();
       try {
         const text = await file.text();
-        const bundle = JSON.parse(text);
+        let bundle = null;
+        const trimmed = text.trim();
+        if (trimmed.startsWith('<') || /\.html?$/i.test(file.name)) {
+          const m = text.match(/<script[^>]*id=["']offline-keepsake-data["'][^>]*>([\s\S]*?)<\/script>/i);
+          if (!m || !m[1].trim()) {
+            throw new Error('该网页文件中未找到内置珍藏存档数据');
+          }
+          bundle = JSON.parse(m[1]);
+        } else {
+          bundle = JSON.parse(trimmed);
+        }
+
+        if (Array.isArray(bundle.assets)) {
+          for (const a of bundle.assets) {
+            if (a && a.key) {
+              customAssets[a.key] = a.dataUrl;
+              await dbPut('assets', a);
+            }
+          }
+          applyAssetsUI();
+        }
         if (Array.isArray(bundle.books)) {
           for (const b of bundle.books) await dbPut('books', b);
         }
         if (Array.isArray(bundle.audioCache)) {
           for (const c of bundle.audioCache) await dbPut('audio_cache', c);
         }
+        if (bundle.config) {
+          if (bundle.config.voice) document.getElementById('cfg-voice').value = bundle.config.voice;
+          if (bundle.config.speed) {
+            document.getElementById('cfg-speed').value = bundle.config.speed;
+            document.getElementById('speed-val-label').innerText = bundle.config.speed + 'x';
+          }
+          saveConfig();
+        }
         await updateCacheBadge();
         await refreshBookshelfUI();
         selectBook(currentBookId);
-        showToast('存档包导入成功！');
+        showToast(`导入成功！已恢复记录与 ${(bundle.audioCache || []).length} 条语音缓存~`);
       } catch (e) {
-        showToast('存档包解析失败: ' + e.message);
+        showToast('存档解析失败: ' + e.message);
       }
       event.target.value = '';
     }
@@ -1914,7 +2181,7 @@
     }
 
     /********************************************************************
-     * 10. 装扮与配置持久化
+     * 10. 装扮、配置持久化 & 离线珍藏包自动装载
      ********************************************************************/
     function updateCustomBoxVisibility(proxyMode, customUrl) {
       const shouldShow = proxyMode === 'custom' || Boolean((customUrl || '').trim()) || window.location.hostname.endsWith('github.io');
@@ -1937,12 +2204,12 @@
         glassAlpha: document.getElementById('cfg-glass-alpha').value
       };
       updateCustomBoxVisibility(cfg.proxyMode, cfg.customUrl);
-      localStorage.setItem('jiangjiang_tavern_cfg_v3', JSON.stringify(cfg));
+      safeLocalSet('jiangjiang_tavern_cfg_v3', JSON.stringify(cfg));
     }
 
     function loadConfig() {
       try {
-        const raw = localStorage.getItem('jiangjiang_tavern_cfg_v3') || localStorage.getItem('jiangjiang_tavern_cfg_v2') || localStorage.getItem('jiangjiang_tavern_cfg');
+        const raw = safeLocalGet('jiangjiang_tavern_cfg_v3') || safeLocalGet('jiangjiang_tavern_cfg_v2') || safeLocalGet('jiangjiang_tavern_cfg');
         if (!raw) {
           updateCustomBoxVisibility('auto', '');
           return;
@@ -1950,11 +2217,13 @@
         const cfg = JSON.parse(raw);
         if (cfg.appid) document.getElementById('cfg-appid').value = cfg.appid;
         if (cfg.token) document.getElementById('cfg-token').value = cfg.token;
-        if (cfg.voice) document.getElementById('cfg-voice').value = cfg.voice;
-        if (cfg.cluster) document.getElementById('cfg-cluster').value = cfg.cluster;
-        if (cfg.speed) {
-          document.getElementById('cfg-speed').value = cfg.speed;
-          document.getElementById('speed-val-label').innerText = cfg.speed + 'x';
+        if (!isOfflineKeepsakeMode) {
+          if (cfg.voice) document.getElementById('cfg-voice').value = cfg.voice;
+          if (cfg.cluster) document.getElementById('cfg-cluster').value = cfg.cluster;
+          if (cfg.speed) {
+            document.getElementById('cfg-speed').value = cfg.speed;
+            document.getElementById('speed-val-label').innerText = cfg.speed + 'x';
+          }
         }
         const safeMode = (cfg.proxyMode === 'custom' || cfg.proxyMode === 'direct') ? cfg.proxyMode : 'auto';
         document.getElementById('cfg-proxy-mode').value = safeMode;
@@ -1962,14 +2231,76 @@
         updateCustomBoxVisibility(safeMode, cfg.customUrl);
         if (typeof cfg.homophoneEnable === 'boolean') document.getElementById('cfg-homophone-enable').checked = cfg.homophoneEnable;
         if (cfg.homophoneDict) document.getElementById('cfg-homophone-dict').value = cfg.homophoneDict;
-        if (cfg.charName) document.getElementById('cfg-char-name').value = cfg.charName;
-        if (cfg.userName) document.getElementById('cfg-user-name').value = cfg.userName;
-        if (cfg.glassAlpha) {
-          document.getElementById('cfg-glass-alpha').value = cfg.glassAlpha;
-          updateGlassStyle(cfg.glassAlpha, false);
+        if (!isOfflineKeepsakeMode) {
+          if (cfg.charName) document.getElementById('cfg-char-name').value = cfg.charName;
+          if (cfg.userName) document.getElementById('cfg-user-name').value = cfg.userName;
+          if (cfg.glassAlpha) {
+            document.getElementById('cfg-glass-alpha').value = cfg.glassAlpha;
+            updateGlassStyle(cfg.glassAlpha, false);
+          }
         }
       } catch (e) {
         updateCustomBoxVisibility('auto', '');
+      }
+    }
+
+    async function hydrateEmbeddedKeepsakeData() {
+      const dataEl = document.getElementById('offline-keepsake-data');
+      const raw = dataEl && dataEl.textContent ? dataEl.textContent.trim() : '';
+      if (!raw) return;
+      try {
+        const bundle = JSON.parse(raw);
+        isOfflineKeepsakeMode = Boolean(bundle.isOfflineKeepsake);
+        if (bundle.config) {
+          const c = bundle.config;
+          if (c.voice) document.getElementById('cfg-voice').value = c.voice;
+          if (c.cluster) document.getElementById('cfg-cluster').value = c.cluster;
+          if (c.speed) {
+            document.getElementById('cfg-speed').value = c.speed;
+            document.getElementById('speed-val-label').innerText = c.speed + 'x';
+          }
+          if (c.charName) document.getElementById('cfg-char-name').value = c.charName;
+          if (c.userName) document.getElementById('cfg-user-name').value = c.userName;
+          if (c.glassAlpha) {
+            document.getElementById('cfg-glass-alpha').value = c.glassAlpha;
+            updateGlassStyle(c.glassAlpha, false);
+          }
+          if (c.pageSize) {
+            pageSize = parseInt(c.pageSize, 10) || 40;
+            const psEl = document.getElementById('page-size-select');
+            if (psEl) psEl.value = String(pageSize);
+          }
+          if (typeof c.ruleAsterisk === 'boolean') document.getElementById('rule-asterisk').checked = c.ruleAsterisk;
+          if (typeof c.ruleQuotes === 'boolean') document.getElementById('rule-quotes').checked = c.ruleQuotes;
+          if (typeof c.ruleOutsideParen === 'boolean') document.getElementById('rule-outside-paren').checked = c.ruleOutsideParen;
+          if (c.lastBookId) {
+            currentBookId = c.lastBookId;
+            localMemFallback.set('jiangjiang_last_book_id', c.lastBookId);
+            if (c.lastPage) {
+              localMemFallback.set('jiangjiang_page_' + c.lastBookId, String(c.lastPage));
+            }
+          }
+        }
+        if (Array.isArray(bundle.assets)) {
+          for (const a of bundle.assets) {
+            if (a && a.key) {
+              memoryStore.assets.set(a.key, a);
+              customAssets[a.key] = a.dataUrl;
+            }
+          }
+        }
+        if (Array.isArray(bundle.books)) {
+          for (const b of bundle.books) {
+            if (b && b.id) memoryStore.books.set(b.id, b);
+          }
+        }
+        if (Array.isArray(bundle.audioCache)) {
+          for (const item of bundle.audioCache) {
+            if (item && item.hash) memoryStore.audio_cache.set(item.hash, item);
+          }
+        }
+      } catch (err) {
+        console.error('解析内置珍藏数据失败:', err);
       }
     }
 
@@ -2032,7 +2363,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      await hydrateEmbeddedKeepsakeData();
       loadConfig();
+      tryRequestPersistentStorage();
       await openDB();
       const savedAssets = await dbGetAll('assets');
       for (const a of savedAssets) {
@@ -2041,7 +2374,7 @@
       applyAssetsUI();
       await updateCacheBadge();
       await refreshBookshelfUI();
-      selectBook(currentBookId);
+      selectBook(currentBookId, true);
     });
   </script>
 </body>

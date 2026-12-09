@@ -1430,7 +1430,11 @@
       if (!trimmed) return '';
       try {
         const u = new URL(trimmed);
-        if (u.hostname.endsWith('.vercel.app') && !u.pathname.startsWith('/api/')) {
+        const isManagedRelayHost =
+          u.hostname.endsWith('.vercel.app') ||
+          u.hostname.endsWith('.workers.dev') ||
+          u.hostname.endsWith('.pages.dev');
+        if (isManagedRelayHost && !u.pathname.startsWith('/api/')) {
           return u.origin + '/api/tts';
         }
         return u.toString();

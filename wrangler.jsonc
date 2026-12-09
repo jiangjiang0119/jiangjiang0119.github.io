@@ -1,0 +1,10 @@
+{
+  "name": "chijinyan-tavern",
+  "compatibility_date": "2026-01-01",
+  "main": "cf-worker.js",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/tts", "/api/*"]
+  }
+}

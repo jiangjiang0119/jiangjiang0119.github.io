@@ -1475,6 +1475,7 @@
       };
 
       const bodyJson = JSON.stringify(reqBody);
+      const builtInWorkerRelay = 'https://jiangjiang0119-github-io.553105554.workers.dev/api/tts';
       const targets = [];
 
       if (proxyMode === 'direct') {
@@ -1488,6 +1489,7 @@
         if (!window.location.hostname.endsWith('github.io') && window.location.protocol.startsWith('http')) {
           targets.push({ url: '/api/tts', isRelay: true });
         }
+        targets.push({ url: builtInWorkerRelay, isRelay: true });
         targets.push({ url: officialUrl, isRelay: false });
       }
 

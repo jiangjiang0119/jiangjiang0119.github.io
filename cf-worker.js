@@ -59,8 +59,11 @@ export default {
 
     if (env && env.ASSETS) {
       if (url.pathname === '/' || url.pathname === '/tts') {
-        const targetUrl = new URL('/tts%26chat_history.html', request.url);
-        return env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+        let resp = await env.ASSETS.fetch(new Request(new URL('/tts&chat_history.html', request.url).toString(), request));
+        if (resp.status === 404) {
+          resp = await env.ASSETS.fetch(new Request(new URL('/tts%26chat_history.html', request.url).toString(), request));
+        }
+        return resp;
       }
       return env.ASSETS.fetch(request);
     }

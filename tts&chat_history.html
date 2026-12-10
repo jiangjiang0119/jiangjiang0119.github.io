@@ -31,6 +31,9 @@
       --lilac-mist: rgba(244, 236, 255, 0.85);
       --lilac-text: #6e558a;
 
+      /* 第三角色（女角色）柔雾莓紫色 */
+      --sub-role-color: #9e3f7e;
+
       /* 已缓存状态色（柔和紫红/翠绿可选，这里用温润紫翠色） */
       --cached-color: #208843;
 
@@ -553,13 +556,31 @@
       color: var(--text-narration);
     }
 
-    /* 台词文字：纯粹绛红色，彻底去掉浅粉色背景框！仅带极轻微柔光晕染 */
+    /* 台词文字：池衿宴为绛红色；第三角色（女角色）为柔雾莓紫色 */
     .dialogue-span {
       color: var(--crimson);
       font-weight: 500;
       background: transparent;
       padding: 0;
       text-shadow: 0 0 14px rgba(168, 24, 34, 0.12);
+    }
+    .dialogue-span.is-sub-role {
+      color: var(--sub-role-color);
+      text-shadow: 0 0 14px rgba(158, 63, 126, 0.12);
+    }
+
+    .role-prefix-tag {
+      font-weight: 600;
+      color: var(--crimson);
+    }
+    .role-prefix-tag.is-sub-role {
+      color: var(--sub-role-color);
+    }
+
+    .msg-hr {
+      border: none;
+      border-top: 1px solid var(--border-soft);
+      margin: 4px 0;
     }
 
     /* ==================== 状态栏：默认折叠、无多余中文释义、水彩晕染渐变 ==================== */
@@ -659,7 +680,20 @@
       border-color: var(--crimson);
     }
 
-    /* 已缓存状态：纯 SVG 图标变色，不加累赘文字 */
+    /* 第三角色（女角色）专属圆形音符喇叭按钮 */
+    .tts-btn.is-sub-role {
+      border-radius: 50%;
+      border-color: rgba(158, 63, 126, 0.34);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(250, 236, 247, 0.9) 100%);
+      color: var(--sub-role-color);
+    }
+    .tts-btn.is-sub-role:hover {
+      background: var(--sub-role-color);
+      color: #fff;
+      border-color: var(--sub-role-color);
+    }
+
+    /* 已缓存状态：纯 SVG 图标变绿（女角色仍保留圆形音符外观，一眼区分） */
     .tts-btn.is-cached {
       border-color: rgba(32, 136, 67, 0.35);
       background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(232, 250, 238, 0.9) 100%);
@@ -668,6 +702,7 @@
     .tts-btn.is-cached:hover {
       background: var(--cached-color);
       color: #fff;
+      border-color: var(--cached-color);
     }
 
     .tts-btn.is-loading {
@@ -680,6 +715,11 @@
       color: #fff;
       border-color: var(--crimson);
       animation: pulse-soft 1.4s infinite;
+    }
+    .tts-btn.is-sub-role.is-playing {
+      background: var(--sub-role-color);
+      color: #fff;
+      border-color: var(--sub-role-color);
     }
 
     .tts-dl-mini {
@@ -1130,7 +1170,7 @@
           </div>
           <div class="form-item">
             <label class="form-label">
-              <span>音色 ID (Voice Type)</span>
+              <span>池衿宴音色 ID (Voice Type)</span>
               <span style="color:var(--crimson); font-weight:normal;">默认傲娇霸总音</span>
             </label>
             <input type="text" id="cfg-voice" class="input-ctrl" value="zh_male_aojiaobazong_moon_bigtts" oninput="saveConfig(); refreshAllVisibleInlineButtons();" />
@@ -1141,7 +1181,7 @@
           </div>
           <div class="form-item">
             <label class="form-label">
-              <span>语速调节 (改语速不会清空已缓存的绿喇叭)</span>
+              <span>池衿宴语速调节 (改语速不清空绿喇叭)</span>
               <span id="speed-val-label">1.0x</span>
             </label>
             <input type="range" id="cfg-speed" min="0.7" max="1.4" step="0.05" value="1.0" oninput="document.getElementById('speed-val-label').innerText=this.value+'x'; saveConfig(); refreshAllVisibleInlineButtons();" />
@@ -1159,6 +1199,45 @@
         <div class="form-item" id="custom-endpoint-box" style="margin-top:8px; display:none;">
           <label class="form-label">专属中转网址 (默认已自动接通，无需填写)</label>
           <input type="text" id="cfg-custom-url" class="input-ctrl" placeholder="留空即可自动走专属中转" oninput="saveConfig()" />
+        </div>
+
+        <!-- 第三角色（女孩子）独立音色与自动识别设置 -->
+        <div style="margin-top:10px; padding:10px; border-radius:var(--radius-md); background:rgba(251, 245, 255, 0.72); border:1px solid rgba(158, 63, 126, 0.24);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:var(--sub-role-color);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v10"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="14" r="3"/></svg>
+              <span>第三角色（女角色）独立音色配置</span>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--sub-role-color); cursor:pointer;">
+              <input type="checkbox" id="cfg-sub-enable" checked onchange="saveConfig(); renderCurrentPage();" />
+              <span>启用第三角色分轨</span>
+            </label>
+          </div>
+          <p class="form-hint" style="margin-bottom:8px;">池衿宴说完后，遇到 <span style="color:var(--sub-role-color); font-weight:600;">【苏曼】：</span>、<span style="color:var(--sub-role-color); font-weight:600;">【苏荷】：</span> 等段落自动切换为圆形音符按钮，用下方女声合成并独立缓存（与池衿宴缓存完全隔离不串音）。</p>
+          <div class="form-grid">
+            <div class="form-item">
+              <label class="form-label">
+                <span>女角色音色 ID (Voice Type)</span>
+                <span style="color:var(--sub-role-color); font-weight:normal;">可自行填火山任意女声</span>
+              </label>
+              <input type="text" id="cfg-sub-voice" class="input-ctrl" value="zh_female_shuangkuaisisi_moon_bigtts" placeholder="填入火山女声 Voice Type" oninput="saveConfig(); refreshAllVisibleInlineButtons();" />
+            </div>
+            <div class="form-item">
+              <label class="form-label">女角色业务集群 (Cluster)</label>
+              <input type="text" id="cfg-sub-cluster" class="input-ctrl" value="volcano_tts" placeholder="默认 volcano_tts" oninput="saveConfig()" />
+            </div>
+            <div class="form-item">
+              <label class="form-label">
+                <span>女角色独立语速</span>
+                <span id="sub-speed-val-label" style="color:var(--sub-role-color);">1.0x</span>
+              </label>
+              <input type="range" id="cfg-sub-speed" min="0.7" max="1.4" step="0.05" value="1.0" oninput="document.getElementById('sub-speed-val-label').innerText=this.value+'x'; saveConfig(); refreshAllVisibleInlineButtons();" />
+            </div>
+            <div class="form-item">
+              <label class="form-label">指定女角色名（选填，留空自动识别）</label>
+              <input type="text" id="cfg-sub-names" class="input-ctrl" placeholder="留空自动识别所有【名字】：，或填 苏曼,苏荷" oninput="saveConfig(); renderCurrentPage();" />
+            </div>
+          </div>
         </div>
 
         <!-- 智能剔除无用标点省字数 -->
@@ -1188,9 +1267,13 @@
         </div>
 
         <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="testTtsVoice()">
+          <button class="btn btn-primary btn-sm" onclick="testTtsVoice()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span>测试老公声音 (“老婆，你到底还能给我多少惊喜。”)</span>
+            <span>测试池衿宴声音</span>
+          </button>
+          <button class="btn btn-sm" style="color:var(--sub-role-color); border-color:rgba(158, 63, 126, 0.34); background:rgba(253, 246, 252, 0.9);" onclick="testSubRoleVoice()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v10"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="14" r="3"/></svg>
+            <span>测试女角色声音</span>
           </button>
           <span id="api-test-status" style="font-size:12px; color:var(--text-muted);"></span>
         </div>
@@ -1266,6 +1349,8 @@
      ********************************************************************/
     const SVG_SPEAKER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
     const SVG_SPEAKER_CACHED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+    const SVG_SUB_SPEAKER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v10"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="14" r="3"/></svg>`;
+    const SVG_SUB_SPEAKER_CACHED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19V7l10-2v10"/><circle cx="7" cy="19" r="2.8"/><circle cx="17" cy="15" r="2.8"/><path d="M4.5 3.5v3.6M2.7 5.3h3.6"/></svg>`;
     const SVG_LOADING = `<svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
     const SVG_DOWNLOAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`;
@@ -1545,14 +1630,38 @@
     /********************************************************************
      * 5. 智能台词提取 + 纯净状态栏默认折叠（无多余中文释义、无浅粉色底框）
      ********************************************************************/
-    function computeTextHash(text) {
+    function computeTextHash(text, role = 'main') {
       const str = (text || '').trim();
       let h = 2166136261 >>> 0;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
         h = Math.imul(h, 16777619);
       }
-      return 'txt_' + (h >>> 0).toString(16);
+      const prefix = role === 'sub' ? 'sub_' : 'txt_';
+      return prefix + (h >>> 0).toString(16);
+    }
+
+    function getRoleFromHash(hash) {
+      return (typeof hash === 'string' && hash.startsWith('sub_')) ? 'sub' : 'main';
+    }
+
+    function getRoleVoiceSettings(role) {
+      if (role === 'sub') {
+        const spdStr = document.getElementById('cfg-sub-speed')?.value || '1.0';
+        return {
+          voiceType: (document.getElementById('cfg-sub-voice')?.value || 'zh_female_shuangkuaisisi_moon_bigtts').trim(),
+          cluster: (document.getElementById('cfg-sub-cluster')?.value || document.getElementById('cfg-cluster')?.value || 'volcano_tts').trim(),
+          speedStr: spdStr,
+          speedRatio: parseFloat(spdStr) || 1.0
+        };
+      }
+      const spdStr = document.getElementById('cfg-speed')?.value || '1.0';
+      return {
+        voiceType: (document.getElementById('cfg-voice')?.value || 'zh_male_aojiaobazong_moon_bigtts').trim(),
+        cluster: (document.getElementById('cfg-cluster')?.value || 'volcano_tts').trim(),
+        speedStr: spdStr,
+        speedRatio: parseFloat(spdStr) || 1.0
+      };
     }
 
     function isStatusBarHeader(line) {
@@ -1566,7 +1675,66 @@
       return false;
     }
 
-    function renderMessageBodyHTML(content, isUser) {
+    function isHorizontalRuleLine(line) {
+      return /^(?:[-*_—─]{3,})\s*$/.test((line || '').trim());
+    }
+
+    function classifySpeakerName(rawName) {
+      const subEnabled = document.getElementById('cfg-sub-enable')?.checked ?? true;
+      const name = (rawName || '').trim();
+      if (!name) return null;
+      if (/^(?:状态栏|场景|时间|地点|提示|系统|旁白|注释?|os|内心.*)$/i.test(name)) return null;
+
+      const mainName = (document.getElementById('cfg-char-name')?.value || '池衿宴').trim();
+      const userName = (document.getElementById('cfg-user-name')?.value || '林绛绛').trim();
+      if (/^user$/i.test(name) || name.includes('林绛绛') || name.includes('林芝芝') || (userName && name.includes(userName))) {
+        return 'user';
+      }
+      if (name.includes('池衿宴') || (mainName && name.includes(mainName))) {
+        return 'main';
+      }
+      if (!subEnabled) return 'main';
+
+      const subNamesRaw = (document.getElementById('cfg-sub-names')?.value || '').trim();
+      const subNameList = subNamesRaw.split(/[,，、/|\n]+/).map(s => s.trim()).filter(Boolean);
+      if (subNameList.length > 0) {
+        return subNameList.some(k => name.includes(k) || k.includes(name)) ? 'sub' : 'main';
+      }
+      return 'sub';
+    }
+
+    function detectParagraphRolePrefix(para) {
+      const bracketMatch = para.match(/^(?:\*{1,2})?(?:【([^】]{1,18})】|\[([^\]]{1,18})\])(?:\*{1,2})?\s*[:：]?/);
+      if (bracketMatch) {
+        const role = classifySpeakerName(bracketMatch[1] || bracketMatch[2]);
+        if (role === 'sub' || role === 'main') {
+          return {
+            role,
+            prefixText: bracketMatch[0],
+            restText: para.slice(bracketMatch[0].length)
+          };
+        }
+      }
+
+      const subEnabled = document.getElementById('cfg-sub-enable')?.checked ?? true;
+      const mainName = (document.getElementById('cfg-char-name')?.value || '池衿宴').trim();
+      const subNamesRaw = (document.getElementById('cfg-sub-names')?.value || '').trim();
+      const subNameList = subNamesRaw.split(/[,，、/|\n]+/).map(s => s.trim()).filter(Boolean);
+
+      const colonMatch = para.match(/^(?:\*{1,2})?([^\s:：()（）【】\[\]*"“]{1,12})(?:\*{1,2})?\s*[:：]/);
+      if (colonMatch) {
+        const cName = colonMatch[1].trim();
+        if (cName === '池衿宴' || (mainName && cName === mainName)) {
+          return { role: 'main', prefixText: colonMatch[0], restText: para.slice(colonMatch[0].length) };
+        }
+        if (subEnabled && subNameList.length > 0 && subNameList.some(k => cName === k)) {
+          return { role: 'sub', prefixText: colonMatch[0], restText: para.slice(colonMatch[0].length) };
+        }
+      }
+      return null;
+    }
+
+    function renderMessageBodyHTML(content, isUser, msgSpeakerRaw = '') {
       const useAsterisk = document.getElementById('rule-asterisk')?.checked ?? true;
       const useQuotes = document.getElementById('rule-quotes')?.checked ?? true;
       const useOutsideParen = document.getElementById('rule-outside-paren')?.checked ?? false;
@@ -1593,18 +1761,56 @@
         normalParagraphs.push(para);
       }
 
-      const bodyHTML = normalParagraphs.map(para => {
+      const bubbleClassified = msgSpeakerRaw ? classifySpeakerName(msgSpeakerRaw) : 'main';
+      const defaultBubbleRole = bubbleClassified === 'sub' ? 'sub' : 'main';
+      let currentRole = defaultBubbleRole;
+      let lastWasHr = false;
+
+      const bodyBlocks = [];
+      for (const para of normalParagraphs) {
         if (isUser) {
-          return `<div class="para-block"><span class="narration-span">${escapeHTML(para)}</span></div>`;
+          lastWasHr = false;
+          bodyBlocks.push(`<div class="para-block"><span class="narration-span">${escapeHTML(para)}</span></div>`);
+          continue;
         }
 
-        if ((para.startsWith('(') && para.endsWith(')')) || (para.startsWith('（') && para.endsWith('）'))) {
-          return `<div class="para-block"><span class="narration-span">${escapeHTML(para)}</span></div>`;
+        if (isHorizontalRuleLine(para)) {
+          currentRole = defaultBubbleRole;
+          if (!lastWasHr && bodyBlocks.length > 0) {
+            bodyBlocks.push(`<hr class="msg-hr" />`);
+            lastWasHr = true;
+          }
+          continue;
+        }
+        lastWasHr = false;
+
+        let prefixHTML = '';
+        let workingPara = para;
+        const detectedPrefix = detectParagraphRolePrefix(para);
+        if (detectedPrefix) {
+          currentRole = detectedPrefix.role;
+          const cleanPrefix = detectedPrefix.prefixText.replace(/^\*{1,2}|\*{1,2}(?=\s*[:：]?$)/g, '');
+          prefixHTML = `<span class="role-prefix-tag ${currentRole === 'sub' ? 'is-sub-role' : ''}">${escapeHTML(cleanPrefix)}</span>`;
+          workingPara = detectedPrefix.restText;
         }
 
-        if (useAsterisk && /^\*{1,3}[^*]+$/.test(para)) {
-          const cleanLine = para.replace(/^\*{1,3}/, '').trim();
-          return `<div class="para-block">${buildDialogueSpanHTML(para, cleanLine)}</div>`;
+        const trimmedWorking = workingPara.trim();
+        if (!trimmedWorking) {
+          if (prefixHTML) {
+            bodyBlocks.push(`<div class="para-block">${prefixHTML}</div>`);
+          }
+          continue;
+        }
+
+        if ((trimmedWorking.startsWith('(') && trimmedWorking.endsWith(')')) || (trimmedWorking.startsWith('（') && trimmedWorking.endsWith('）'))) {
+          bodyBlocks.push(`<div class="para-block">${prefixHTML}<span class="narration-span">${escapeHTML(workingPara)}</span></div>`);
+          continue;
+        }
+
+        if (useAsterisk && /^\*{1,3}[^*]+$/.test(trimmedWorking)) {
+          const cleanLine = trimmedWorking.replace(/^\*{1,3}/, '').trim();
+          bodyBlocks.push(`<div class="para-block">${prefixHTML}${buildDialogueSpanHTML(cleanLine, cleanLine, currentRole)}</div>`);
+          continue;
         }
 
         const tokenRegexParts = [
@@ -1613,6 +1819,7 @@
         ];
         if (useAsterisk) {
           tokenRegexParts.push(`\\*{1,3}[^*\\n]+?\\*{1,3}`);
+          tokenRegexParts.push(`\\*{1,3}[^*\\n]+$`);
         }
         if (useQuotes) {
           tokenRegexParts.push(`“[^”\\n]+?”`);
@@ -1620,36 +1827,60 @@
         }
 
         const combinedRegex = new RegExp(`(${tokenRegexParts.join('|')})`, 'g');
-        const parts = para.split(combinedRegex).filter(Boolean);
+        const parts = workingPara.split(combinedRegex).filter(Boolean);
 
         let hasExplicitDialogue = false;
         const renderedParts = parts.map(part => {
-          if ((part.startsWith('(') && part.endsWith(')')) || (part.startsWith('（') && part.endsWith('）'))) {
+          const pt = part.trim();
+          if ((pt.startsWith('(') && pt.endsWith(')')) || (pt.startsWith('（') && pt.endsWith('）'))) {
             return `<span class="narration-span">${escapeHTML(part)}</span>`;
           }
-          if (useAsterisk && /^\*{1,3}[\s\S]+?\*{1,3}$/.test(part)) {
-            const clean = part.replace(/^\*{1,3}|\*{1,3}$/g, '').trim();
+          if (useAsterisk && /^\*{1,3}[\s\S]+?\*{1,3}$/.test(pt)) {
+            const clean = pt.replace(/^\*{1,3}|\*{1,3}$/g, '').trim();
             if (clean) {
               hasExplicitDialogue = true;
-              return buildDialogueSpanHTML(clean, clean);
+              return buildDialogueSpanHTML(clean, clean, currentRole);
             }
           }
-          if (useQuotes && ((part.startsWith('“') && part.endsWith('”')) || (part.startsWith('"') && part.endsWith('"')))) {
-            const clean = part.slice(1, -1).trim();
+          if (useAsterisk && /^\*{1,3}[^*\n]+$/.test(pt)) {
+            const clean = pt.replace(/^\*{1,3}/, '').trim();
             if (clean) {
               hasExplicitDialogue = true;
-              return buildDialogueSpanHTML(part, clean);
+              return buildDialogueSpanHTML(clean, clean, currentRole);
+            }
+          }
+          if (useQuotes && ((pt.startsWith('“') && pt.endsWith('”')) || (pt.startsWith('"') && pt.endsWith('"')))) {
+            const clean = pt.slice(1, -1).trim();
+            if (clean) {
+              hasExplicitDialogue = true;
+              return buildDialogueSpanHTML(pt, clean, currentRole);
             }
           }
           return `<span class="narration-span">${escapeHTML(part)}</span>`;
         });
 
         if (!hasExplicitDialogue && useOutsideParen) {
-          return `<div class="para-block">${buildDialogueSpanHTML(para, para)}</div>`;
+          const fallbackParts = parts.map(part => {
+            const pt = part.trim();
+            if (!pt || (pt.startsWith('(') && pt.endsWith(')')) || (pt.startsWith('（') && pt.endsWith('）'))) {
+              return `<span class="narration-span">${escapeHTML(part)}</span>`;
+            }
+            if (/^[.。…—\-~～、，,：:；;！!？?\s]+$/.test(pt)) {
+              return `<span class="narration-span">${escapeHTML(part)}</span>`;
+            }
+            return buildDialogueSpanHTML(part, pt, currentRole);
+          });
+          bodyBlocks.push(`<div class="para-block">${prefixHTML}${fallbackParts.join('')}</div>`);
+          continue;
         }
 
-        return `<div class="para-block">${renderedParts.join('')}</div>`;
-      }).join('');
+        bodyBlocks.push(`<div class="para-block">${prefixHTML}${renderedParts.join('')}</div>`);
+      }
+
+      if (bodyBlocks.length > 0 && bodyBlocks[bodyBlocks.length - 1] === `<hr class="msg-hr" />`) {
+        bodyBlocks.pop();
+      }
+      const bodyHTML = bodyBlocks.join('');
 
       // 状态栏：去掉所有多余中文释义，干净显示“状态栏”三字，默认折叠
       let statusHTML = '';
@@ -1680,14 +1911,15 @@
       return bodyHTML + statusHTML;
     }
 
-    function doesCachedSpeedOrVoiceDiffer(record) {
+    function doesCachedSpeedOrVoiceDiffer(record, role = 'main') {
       if (!record) return false;
-      const curSpeed = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const settings = getRoleVoiceSettings(role);
+      const curSpeed = settings.speedRatio;
       const recSpeed = parseFloat(record.speedRatio || '1.0');
       if (!isNaN(curSpeed) && !isNaN(recSpeed) && Math.abs(curSpeed - recSpeed) > 0.005) {
         return true;
       }
-      const curVoice = (document.getElementById('cfg-voice')?.value || 'zh_male_aojiaobazong_moon_bigtts').trim();
+      const curVoice = settings.voiceType;
       const recVoice = (record.voiceType || '').trim();
       if (recVoice && curVoice && recVoice !== curVoice) {
         return true;
@@ -1696,34 +1928,49 @@
     }
 
     function buildInlineGroupInnerHTML(hash) {
+      const role = getRoleFromHash(hash);
+      const isSub = role === 'sub';
       const rec = cachedRecordsByTextHash.get(hash);
       const isCached = Boolean(rec) || cachedHashes.has(hash);
       const isPlaying = currentPlayingHash === hash;
-      const btnClass = ['tts-btn', isCached ? 'is-cached' : '', isPlaying ? 'is-playing' : ''].filter(Boolean).join(' ');
+      const btnClass = [
+        'tts-btn',
+        isSub ? 'is-sub-role' : '',
+        isCached ? 'is-cached' : '',
+        isPlaying ? 'is-playing' : ''
+      ].filter(Boolean).join(' ');
+
+      const iconSvg = isSub
+        ? (isCached ? SVG_SUB_SPEAKER_CACHED : SVG_SUB_SPEAKER)
+        : (isCached ? SVG_SPEAKER_CACHED : SVG_SPEAKER);
+      const btnTitle = isSub ? '女角色语音' : '池衿宴语音';
+
       const dlMiniBtn = isCached
         ? `<button class="tts-dl-mini" onclick="downloadCachedAudio('${hash}', event)" title="下载MP3">${SVG_DOWNLOAD}</button>`
         : '';
       let redoMiniBtn = '';
-      if (isCached && !isOfflineKeepsakeMode && doesCachedSpeedOrVoiceDiffer(rec)) {
-        const curSpd = document.getElementById('cfg-speed')?.value || '1.0';
+      if (isCached && !isOfflineKeepsakeMode && doesCachedSpeedOrVoiceDiffer(rec, role)) {
+        const curSpd = getRoleVoiceSettings(role).speedStr;
         const oldSpd = rec && rec.speedRatio ? rec.speedRatio : '旧';
-        redoMiniBtn = `<button class="tts-redo-mini" onclick="resynthesizeAtNewSpeed('${hash}', event)" title="原缓存 ${oldSpd}x，点此按 ${curSpd}x 重录覆盖">${SVG_REDO}<span>${curSpd}x</span></button>`;
+        redoMiniBtn = `<button class="tts-redo-mini" onclick="resynthesizeAtNewSpeed('${hash}', event)" title="原缓存 ${oldSpd}x，点此按当前音色/${curSpd}x 重录覆盖">${SVG_REDO}<span>${curSpd}x</span></button>`;
       }
-      return `<button class="${btnClass}" id="btn-${hash}" onclick="playOrSynthesize('${hash}', event)">${isCached ? SVG_SPEAKER_CACHED : SVG_SPEAKER}</button>${dlMiniBtn}${redoMiniBtn}`;
+      return `<button class="${btnClass}" id="btn-${hash}" title="${btnTitle}" onclick="playOrSynthesize('${hash}', event)">${iconSvg}</button>${dlMiniBtn}${redoMiniBtn}`;
     }
 
-    // 纯 SVG 小喇叭按钮组（改语速后绿喇叭不消失，可免费听旧语速或自选重录覆盖）
-    function buildOnlyInlineButtonHTML(cleanTextForTts) {
-      const hash = computeTextHash(cleanTextForTts);
+    // 纯 SVG 小喇叭按钮组（池衿宴方形小喇叭 / 女角色圆形音符喇叭）
+    function buildOnlyInlineButtonHTML(cleanTextForTts, role = 'main') {
+      const hash = computeTextHash(cleanTextForTts, role);
       dialogueRegistry[hash] = {
         displayText: cleanTextForTts,
-        cleanText: cleanTextForTts
+        cleanText: cleanTextForTts,
+        role
       };
       return `<span class="tts-inline-group" id="group-${hash}" data-tts-hash="${hash}">${buildInlineGroupInnerHTML(hash)}</span>`;
     }
 
-    function buildDialogueSpanHTML(displayText, cleanTextForTts) {
-      return `<span class="dialogue-span">${escapeHTML(displayText)}${buildOnlyInlineButtonHTML(cleanTextForTts)}</span>`;
+    function buildDialogueSpanHTML(displayText, cleanTextForTts, role = 'main') {
+      const cls = role === 'sub' ? 'dialogue-span is-sub-role' : 'dialogue-span';
+      return `<span class="${cls}">${escapeHTML(displayText)}${buildOnlyInlineButtonHTML(cleanTextForTts, role)}</span>`;
     }
 
     function escapeHTML(str) {
@@ -1782,20 +2029,23 @@
         showToast('当前已关闭【火山联网总开关】，0 扣费保护中！如需重录请先在【语音API】开启联网~');
         return false;
       }
+      const role = getRoleFromHash(hash);
       const rec = await findCachedRecord(hash);
       const oldSpd = rec && rec.speedRatio ? rec.speedRatio + 'x' : '原语速';
-      const newSpd = (document.getElementById('cfg-speed')?.value || '1.0') + 'x';
-      const ok = window.confirm(`这句台词已有 ${oldSpd} 的本地缓存（直接点绿色小喇叭可 0 消耗免费听）。\n\n确定要消耗火山字数，按新设置 (${newSpd}) 重新合成并覆盖它吗？`);
+      const newSpd = getRoleVoiceSettings(role).speedStr + 'x';
+      const roleLabel = role === 'sub' ? '女角色' : '池衿宴';
+      const ok = window.confirm(`这句${roleLabel}台词已有 ${oldSpd} 的本地缓存（直接点绿色按钮可 0 消耗免费听）。\n\n确定要消耗火山字数，按新设置 (${newSpd}) 重新合成并覆盖它吗？`);
       if (!ok) return false;
       return playOrSynthesize(hash, null, false, true);
     }
 
     async function playOrSynthesize(hash, event, rethrowOnError = false, forceOverwrite = false) {
       if (event) event.stopPropagation();
+      const role = getRoleFromHash(hash);
       let item = dialogueRegistry[hash];
       const existingRec = await findCachedRecord(hash);
       if (!item && existingRec) {
-        item = { displayText: existingRec.text, cleanText: existingRec.text };
+        item = { displayText: existingRec.text, cleanText: existingRec.text, role };
         dialogueRegistry[hash] = item;
       }
       if (!item) return false;
@@ -1818,12 +2068,21 @@
 
       const appid = (document.getElementById('cfg-appid')?.value || '').trim();
       const token = (document.getElementById('cfg-token')?.value || '').trim();
-      const voiceType = (document.getElementById('cfg-voice')?.value || 'zh_male_aojiaobazong_moon_bigtts').trim();
-      const cluster = (document.getElementById('cfg-cluster')?.value || 'volcano_tts').trim();
-      const speedRatio = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const roleSettings = getRoleVoiceSettings(role);
+      const voiceType = roleSettings.voiceType;
+      const cluster = roleSettings.cluster;
+      const speedRatio = roleSettings.speedRatio;
 
       if (!appid || !token) {
         const msg = '请先在【语音API】菜单填写火山引擎 AppID 和 Access Token 哦~';
+        showToast(msg);
+        switchTab('api');
+        if (rethrowOnError) throw new Error(msg);
+        return false;
+      }
+
+      if (role === 'sub' && !voiceType) {
+        const msg = '请先在【语音API】填写第三角色（女角色）的音色 ID (Voice Type) 哦~';
         showToast(msg);
         switchTab('api');
         if (rethrowOnError) throw new Error(msg);
@@ -1855,6 +2114,7 @@
         const currentBook = allBooks.find(b => b.id === currentBookId);
         const cacheEntry = {
           hash,
+          role,
           text: item.cleanText,
           voiceType,
           speedRatio,
@@ -1869,13 +2129,14 @@
         await updateCacheBadge();
 
         refreshInlineButtonUI(hash);
-        showToast(forceOverwrite ? `已按 ${speedRatio}x 重新合成并覆盖缓存（实发 ${textToSpeak.length} 字）` : `已合成并永久缓存（实发 ${textToSpeak.length} 字，重复听 0 消耗）`);
+        const rolePrefix = role === 'sub' ? '女角色语音' : '池衿宴语音';
+        showToast(forceOverwrite ? `已按 ${speedRatio}x 重新合成并覆盖${rolePrefix}（实发 ${textToSpeak.length} 字）` : `${rolePrefix}已合成并永久缓存（实发 ${textToSpeak.length} 字，重复听 0 消耗）`);
         playBase64Audio(hash, audioBase64, item.cleanText);
         return true;
       } catch (err) {
         console.error('TTS 合成失败:', err);
         refreshInlineButtonUI(hash);
-        showToast('语音合成失败: ' + (err.message || '请检查配置或专属中转通道'));
+        showToast('语音合成失败: ' + (err.message || '请检查音色ID或专属中转通道'));
         if (rethrowOnError) throw err;
         return false;
       }
@@ -2051,11 +2312,12 @@
       }
     }
 
-    function triggerMp3Download(base64Data, textSnippet) {
-      const safeName = (textSnippet || '池衿宴语音').replace(/[\\/:*?"<>|\r\n]/g, '').slice(0, 28);
+    function triggerMp3Download(base64Data, textSnippet, role = 'main') {
+      const rolePrefix = role === 'sub' ? '女角色' : '池衿宴';
+      const safeName = (textSnippet || `${rolePrefix}语音`).replace(/[\\/:*?"<>|\r\n]/g, '').slice(0, 28);
       const link = document.createElement('a');
       link.href = `data:audio/mp3;base64,${base64Data}`;
-      link.download = `池衿宴_${safeName}.mp3`;
+      link.download = `${rolePrefix}_${safeName}.mp3`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2068,25 +2330,39 @@
         showToast('未找到该条语音缓存');
         return;
       }
-      triggerMp3Download(record.audioBase64, record.text);
+      triggerMp3Download(record.audioBase64, record.text, getRoleFromHash(hash));
     }
 
     function downloadCurrentPlayingMp3() {
       if (!currentPlayingAudioBase64) return;
-      triggerMp3Download(currentPlayingAudioBase64, currentPlayingText);
+      triggerMp3Download(currentPlayingAudioBase64, currentPlayingText, getRoleFromHash(currentPlayingHash));
     }
 
     async function testTtsVoice() {
       const statusEl = document.getElementById('api-test-status');
       const sampleText = '老婆，你到底还能给我多少惊喜。';
-      const hash = computeTextHash(sampleText);
-      dialogueRegistry[hash] = { displayText: sampleText, cleanText: sampleText };
-      statusEl.innerText = '正在请求火山引擎合成...';
+      const hash = computeTextHash(sampleText, 'main');
+      dialogueRegistry[hash] = { displayText: sampleText, cleanText: sampleText, role: 'main' };
+      statusEl.innerText = '正在请求火山合成池衿宴语音...';
       try {
-        await playOrSynthesize(hash, null, true);
-        statusEl.innerText = '✅ 发声成功！并已自动缓存';
+        await playOrSynthesize(hash, null, true, true);
+        statusEl.innerText = '池衿宴发声成功，已自动缓存';
       } catch (e) {
-        statusEl.innerText = '❌ 失败: ' + e.message;
+        statusEl.innerText = '失败: ' + e.message;
+      }
+    }
+
+    async function testSubRoleVoice() {
+      const statusEl = document.getElementById('api-test-status');
+      const sampleText = '别这样看着我，我现在哪还有力气说话。';
+      const hash = computeTextHash(sampleText, 'sub');
+      dialogueRegistry[hash] = { displayText: sampleText, cleanText: sampleText, role: 'sub' };
+      statusEl.innerText = '正在请求火山合成女角色语音...';
+      try {
+        await playOrSynthesize(hash, null, true, true);
+        statusEl.innerText = '女角色发声成功，已自动缓存';
+      } catch (e) {
+        statusEl.innerText = '失败: ' + e.message;
       }
     }
 
@@ -2372,7 +2648,7 @@
               </div>
             </div>
             <div class="msg-body" id="msg-body-${msg.msgIndex}">
-              ${renderMessageBodyHTML(msg.content, msg.isUser)}
+              ${renderMessageBodyHTML(msg.content, msg.isUser, msg.speakerRaw)}
             </div>
           </article>
         `;
@@ -2465,7 +2741,7 @@
       }
       const bodyEl = document.getElementById('msg-body-' + msgIdx);
       if (bodyEl) {
-        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser);
+        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser, msg.speakerRaw);
       }
     }
 
@@ -2491,7 +2767,7 @@
       }
       const bodyEl = document.getElementById('msg-body-' + msgIdx);
       if (bodyEl) {
-        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser);
+        bodyEl.innerHTML = renderMessageBodyHTML(msg.content, msg.isUser, msg.speakerRaw);
       }
       await refreshBookshelfUI();
       showToast('已保存到本地缓存！下次打开自动生效，也可点「导出修改后TXT」下载文件~');
@@ -2618,18 +2894,20 @@
 
     async function updateCacheBadge() {
       const rawCached = await dbGetAll('audio_cache');
-      const curSpeed = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const curMainSpeed = parseFloat(document.getElementById('cfg-speed')?.value || '1.0');
+      const curSubSpeed = parseFloat(document.getElementById('cfg-sub-speed')?.value || '1.0');
       const mapByText = new Map();
 
       for (const item of rawCached) {
         if (!item || !item.text) continue;
-        const tHash = computeTextHash(item.text);
+        const itemRole = (item.role === 'sub' || (typeof item.hash === 'string' && item.hash.startsWith('sub_'))) ? 'sub' : 'main';
+        const tHash = computeTextHash(item.text, itemRole);
         const prev = mapByText.get(tHash);
         if (!prev) {
           mapByText.set(tHash, item);
         } else {
-          // 如果同一句话历史上录过多个语速版本，优先展示与当前滑块语速一致或更新的一条
-          const itemMatchesCur = Math.abs(parseFloat(item.speedRatio || '1.0') - curSpeed) < 0.005;
+          const targetSpd = itemRole === 'sub' ? curSubSpeed : curMainSpeed;
+          const itemMatchesCur = Math.abs(parseFloat(item.speedRatio || '1.0') - targetSpd) < 0.005;
           if (itemMatchesCur || item.hash === tHash) {
             mapByText.set(tHash, item);
           }
@@ -2647,22 +2925,28 @@
     function renderCacheListUI(allCached) {
       const container = document.getElementById('cache-list');
       if (!allCached || allCached.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">暂未缓存任何语音。在【酒馆阅读】里点击任意绛红色台词句尾的小喇叭，即可合成并永久缓存到这里~</div>`;
+        container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">暂未缓存任何语音。在【酒馆阅读】里点击任意台词句尾的小喇叭，即可合成并永久缓存到这里~</div>`;
         return;
       }
 
       container.innerHTML = allCached.map(item => {
-        const tHash = item.textHash || computeTextHash(item.text);
-        dialogueRegistry[tHash] = { displayText: item.text, cleanText: item.text };
+        const itemRole = (item.role === 'sub' || (typeof item.hash === 'string' && item.hash.startsWith('sub_')) || (typeof item.textHash === 'string' && item.textHash.startsWith('sub_'))) ? 'sub' : 'main';
+        const tHash = item.textHash || computeTextHash(item.text, itemRole);
+        dialogueRegistry[tHash] = { displayText: item.text, cleanText: item.text, role: itemRole };
         const spdTag = item.speedRatio ? `${item.speedRatio}x` : '1.0x';
+        const isSub = itemRole === 'sub';
+        const titleColor = isSub ? 'var(--sub-role-color)' : 'var(--crimson)';
+        const roleTag = isSub ? '女角色' : '池衿宴';
+        const playIcon = isSub ? SVG_SUB_SPEAKER : SVG_SPEAKER;
+        const playBtnStyle = isSub ? 'style="background:var(--sub-role-color); border-color:var(--sub-role-color); color:#fff;"' : '';
         return `
           <div class="list-item">
             <div class="item-meta">
-              <div class="item-title" style="color:var(--crimson); white-space:normal;">${escapeHTML(item.text)}</div>
-              <div class="item-sub">语速 ${escapeHTML(String(spdTag))} · ${escapeHTML(item.bookTitle || '聊天记录')} · ${item.createdAt || ''}</div>
+              <div class="item-title" style="color:${titleColor}; white-space:normal;">${escapeHTML(item.text)}</div>
+              <div class="item-sub">${roleTag} · 语速 ${escapeHTML(String(spdTag))} · ${escapeHTML(item.bookTitle || '聊天记录')} · ${item.createdAt || ''}</div>
             </div>
             <div style="display:flex; gap:5px; flex-shrink:0;">
-              <button class="btn btn-sm btn-primary" onclick="playOrSynthesize('${tHash}')">${SVG_SPEAKER}</button>
+              <button class="btn btn-sm ${isSub ? '' : 'btn-primary'}" ${playBtnStyle} onclick="playOrSynthesize('${tHash}')">${playIcon}</button>
               <button class="btn btn-sm" onclick="downloadCachedAudio('${tHash}')">${SVG_DOWNLOAD}</button>
               <button class="btn btn-sm" onclick="deleteSingleCache('${tHash}')">删除</button>
             </div>
@@ -2675,7 +2959,8 @@
       const rawCached = await dbGetAll('audio_cache');
       for (const item of rawCached) {
         if (!item) continue;
-        const tHash = item.text ? computeTextHash(item.text) : '';
+        const itemRole = (item.role === 'sub' || (typeof item.hash === 'string' && item.hash.startsWith('sub_'))) ? 'sub' : 'main';
+        const tHash = item.text ? computeTextHash(item.text, itemRole) : '';
         if (item.hash === targetHash || tHash === targetHash) {
           await dbDelete('audio_cache', item.hash);
         }
@@ -2700,6 +2985,11 @@
             voice: document.getElementById('cfg-voice').value,
             cluster: document.getElementById('cfg-cluster').value,
             speed: document.getElementById('cfg-speed').value,
+            subEnable: document.getElementById('cfg-sub-enable').checked,
+            subVoice: document.getElementById('cfg-sub-voice').value,
+            subCluster: document.getElementById('cfg-sub-cluster').value,
+            subSpeed: document.getElementById('cfg-sub-speed').value,
+            subNames: document.getElementById('cfg-sub-names').value,
             charName: document.getElementById('cfg-char-name').value,
             userName: document.getElementById('cfg-user-name').value,
             glassAlpha: document.getElementById('cfg-glass-alpha').value,
@@ -2819,11 +3109,20 @@
           for (const c of bundle.audioCache) await dbPut('audio_cache', c);
         }
         if (bundle.config) {
-          if (bundle.config.voice) document.getElementById('cfg-voice').value = bundle.config.voice;
-          if (bundle.config.speed) {
-            document.getElementById('cfg-speed').value = bundle.config.speed;
-            document.getElementById('speed-val-label').innerText = bundle.config.speed + 'x';
+          const c = bundle.config;
+          if (c.voice) document.getElementById('cfg-voice').value = c.voice;
+          if (c.speed) {
+            document.getElementById('cfg-speed').value = c.speed;
+            document.getElementById('speed-val-label').innerText = c.speed + 'x';
           }
+          if (typeof c.subEnable === 'boolean') document.getElementById('cfg-sub-enable').checked = c.subEnable;
+          if (c.subVoice) document.getElementById('cfg-sub-voice').value = c.subVoice;
+          if (c.subCluster) document.getElementById('cfg-sub-cluster').value = c.subCluster;
+          if (c.subSpeed) {
+            document.getElementById('cfg-sub-speed').value = c.subSpeed;
+            document.getElementById('sub-speed-val-label').innerText = c.subSpeed + 'x';
+          }
+          if (typeof c.subNames === 'string') document.getElementById('cfg-sub-names').value = c.subNames;
           saveConfig();
         }
         await updateCacheBadge();
@@ -2844,8 +3143,9 @@
       }
       showToast(`开始依次下载 ${allCached.length} 条 MP3 语音...`);
       allCached.forEach((item, idx) => {
+        const itemRole = (item.role === 'sub' || (typeof item.hash === 'string' && item.hash.startsWith('sub_'))) ? 'sub' : 'main';
         setTimeout(() => {
-          triggerMp3Download(item.audioBase64, item.text);
+          triggerMp3Download(item.audioBase64, item.text, itemRole);
         }, idx * 350);
       });
     }
@@ -2887,6 +3187,7 @@
     function saveConfig() {
       const apiEnable = document.getElementById('cfg-api-enable') ? document.getElementById('cfg-api-enable').checked : true;
       const trimPunct = document.getElementById('cfg-trim-punct') ? document.getElementById('cfg-trim-punct').checked : true;
+      const subEnable = document.getElementById('cfg-sub-enable') ? document.getElementById('cfg-sub-enable').checked : true;
       const cfg = {
         apiEnable,
         trimPunct,
@@ -2895,6 +3196,11 @@
         voice: document.getElementById('cfg-voice').value,
         cluster: document.getElementById('cfg-cluster').value,
         speed: document.getElementById('cfg-speed').value,
+        subEnable,
+        subVoice: document.getElementById('cfg-sub-voice').value,
+        subCluster: document.getElementById('cfg-sub-cluster').value,
+        subSpeed: document.getElementById('cfg-sub-speed').value,
+        subNames: document.getElementById('cfg-sub-names').value,
         proxyMode: document.getElementById('cfg-proxy-mode').value,
         customUrl: document.getElementById('cfg-custom-url').value,
         homophoneEnable: document.getElementById('cfg-homophone-enable').checked,
@@ -2937,6 +3243,14 @@
             document.getElementById('cfg-speed').value = cfg.speed;
             document.getElementById('speed-val-label').innerText = cfg.speed + 'x';
           }
+          if (typeof cfg.subEnable === 'boolean') document.getElementById('cfg-sub-enable').checked = cfg.subEnable;
+          if (cfg.subVoice) document.getElementById('cfg-sub-voice').value = cfg.subVoice;
+          if (cfg.subCluster) document.getElementById('cfg-sub-cluster').value = cfg.subCluster;
+          if (cfg.subSpeed) {
+            document.getElementById('cfg-sub-speed').value = cfg.subSpeed;
+            document.getElementById('sub-speed-val-label').innerText = cfg.subSpeed + 'x';
+          }
+          if (typeof cfg.subNames === 'string') document.getElementById('cfg-sub-names').value = cfg.subNames;
         }
         const safeMode = (cfg.proxyMode === 'custom' || cfg.proxyMode === 'direct') ? cfg.proxyMode : 'auto';
         document.getElementById('cfg-proxy-mode').value = safeMode;
@@ -2973,6 +3287,14 @@
             document.getElementById('cfg-speed').value = c.speed;
             document.getElementById('speed-val-label').innerText = c.speed + 'x';
           }
+          if (typeof c.subEnable === 'boolean') document.getElementById('cfg-sub-enable').checked = c.subEnable;
+          if (c.subVoice) document.getElementById('cfg-sub-voice').value = c.subVoice;
+          if (c.subCluster) document.getElementById('cfg-sub-cluster').value = c.subCluster;
+          if (c.subSpeed) {
+            document.getElementById('cfg-sub-speed').value = c.subSpeed;
+            document.getElementById('sub-speed-val-label').innerText = c.subSpeed + 'x';
+          }
+          if (typeof c.subNames === 'string') document.getElementById('cfg-sub-names').value = c.subNames;
           if (c.charName) document.getElementById('cfg-char-name').value = c.charName;
           if (c.userName) document.getElementById('cfg-user-name').value = c.userName;
           if (c.glassAlpha) {

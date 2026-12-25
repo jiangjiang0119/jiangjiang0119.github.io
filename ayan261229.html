@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>致我的绛绛 · 2026.12.25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Long+Cang&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<style>
+  :root {
+    --paper-bg: #fcf9f2;
+    --ink-color: #262220;
+    --ink-soft: #544b43;
+    --rule-color: rgba(154, 128, 102, 0.30);
+    --margin-line: rgba(182, 88, 96, 0.24);
+    --line-h: 36px;
+    /* 👇 文字和横线的距离改这里！数值越小，横线越往上贴近字脚（默认30px刚好托住字底） */
+    --rule-y: 30px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 浅紫 + 浅粉 + 浅金 + 浅天蓝 流动极光渐变背景 */
+  @keyframes auroraShimmer {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes glowDrift {
+    0%, 100% {
+      transform: translate(0%, 0%) scale(1);
+    }
+    50% {
+      transform: translate(4%, -3%) scale(1.06);
+    }
+  }
+
+  body {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(
+      125deg,
+      #e6d7fb 0%,
+      #fde0ec 26%,
+      #faf0cc 52%,
+      #d2ecfc 78%,
+      #e6d7fb 100%
+    );
+    background-size: 320% 320%;
+    animation: auroraShimmer 12s ease-in-out infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 14px;
+    font-family: "LXGW WenKai", "Kaiti SC", "STKaiti", "Long Cang", cursive, serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 叠加一层极柔珍珠流光光晕 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -10%;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.55) 0%, transparent 45%),
+      radial-gradient(circle at 82% 72%, rgba(255, 244, 206, 0.52) 0%, transparent 48%),
+      radial-gradient(circle at 75% 18%, rgba(214, 238, 255, 0.48) 0%, transparent 42%);
+    animation: glowDrift 10s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 信纸外框：轻盈奶油象牙肌理 + 柔和流光阴影 */
+  .letter-sheet {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    background-color: var(--paper-bg);
+    background-image:
+      radial-gradient(rgba(130, 105, 80, 0.035) 1px, transparent 0),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(244, 234, 218, 0.25) 100%);
+    background-size: 18px 18px, 100% 100%;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    padding: 46px 46px 54px 56px;
+    box-shadow:
+      0 20px 52px rgba(146, 126, 174, 0.22),
+      0 6px 18px rgba(196, 170, 146, 0.16),
+      inset 0 0 36px rgba(176, 146, 112, 0.10);
+    overflow: hidden;
+  }
+
+  /* 左侧细红竖边线 */
+  .letter-sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 36px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      var(--margin-line) 6%,
+      var(--margin-line) 94%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  /* 中间极淡的信纸对折折痕 */
+  .letter-sheet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(138, 118, 95, 0.10) 15%,
+      rgba(138, 118, 95, 0.10) 85%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* 顶部烫金压纹信头 */
+  .letter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1.5px double rgba(146, 120, 92, 0.34);
+    font-family: "Cormorant Garamond", serif;
+    color: #84705c;
+    letter-spacing: 0.14em;
+    font-size: 12px;
+  }
+
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .header-brand strong {
+    font-size: 14px;
+    letter-spacing: 0.24em;
+    color: #5e4b3a;
+    font-weight: 600;
+  }
+
+  .header-date {
+    text-align: right;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  /* 带精准贴合横线的正文书写区 */
+  .lined-paper {
+    position: relative;
+    line-height: var(--line-h);
+    font-size: 17.5px;
+    color: var(--ink-color);
+    letter-spacing: 0.05em;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent calc(var(--rule-y) - 1px),
+      var(--rule-color) calc(var(--rule-y) - 1px),
+      var(--rule-color) var(--rule-y),
+      transparent var(--rule-y),
+      transparent var(--line-h)
+    );
+    background-size: 100% var(--line-h);
+    padding-bottom: 4px;
+  }
+
+  .salutation {
+    font-family: "Zhi Mang Xing", "LXGW WenKai", "Kaiti SC", cursive;
+    font-size: 25px;
+    line-height: var(--line-h);
+    margin-bottom: var(--line-h);
+    color: #191614;
+    letter-spacing: 0.08em;
+  }
+
+  .lined-paper p {
+    text-indent: 2em;
+    margin-bottom: var(--line-h);
+    word-break: break-word;
+    text-align: justify;
+  }
+
+  .highlight-ink {
+    color: #782026;
+    font-weight: 600;
+  }
+
+  /* 落款与火漆印章区 */
+  .signature-area {
+    position: relative;
+    margin-top: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding-right: 12px;
+    min-height: calc(var(--line-h) * 3);
+  }
+
+  .signature-text {
+    text-align: right;
+    z-index: 2;
+  }
+
+  .signature-prefix {
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: var(--line-h);
+  }
+
+  .signature-name {
+    font-family: "Zhi Mang Xing", "Long Cang", "Kaiti SC", cursive;
+    font-size: 36px;
+    line-height: 44px;
+    color: #141210;
+    letter-spacing: 0.12em;
+    transform: rotate(-2deg);
+    display: inline-block;
+    margin: 2px 0;
+  }
+
+  .signature-en {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    font-size: 15px;
+    color: #6d5b49;
+    letter-spacing: 0.12em;
+    line-height: 22px;
+  }
+
+  .signature-date {
+    font-size: 14px;
+    color: #7c6954;
+    line-height: 28px;
+    letter-spacing: 0.1em;
+  }
+
+  /* 深红立体火漆印章 */
+  .wax-seal {
+    position: absolute;
+    left: 14px;
+    bottom: 6px;
+    width: 78px;
+    height: 78px;
+    border-radius: 52% 48% 55% 45% / 47% 53% 47% 53%;
+    background: radial-gradient(circle at 35% 30%, #a52a30 0%, #7d1b20 55%, #530e12 100%);
+    box-shadow:
+      2px 4px 10px rgba(72, 20, 24, 0.35),
+      inset 0 0 0 4px rgba(135, 32, 37, 0.85),
+      inset 0 0 0 7px rgba(72, 12, 16, 0.55),
+      inset 2px 3px 6px rgba(255, 180, 180, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transform: rotate(-11deg);
+    user-select: none;
+  }
+
+  .wax-seal span {
+    font-family: "Cormorant Garamond", serif;
+    color: rgba(247, 224, 212, 0.9);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 2px rgba(40, 5, 8, 0.85);
+  }
+
+  .wax-seal small {
+    font-family: "Cormorant Garamond", serif;
+    color: rgba(242, 210, 196, 0.76);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    margin-top: 1px;
+  }
+
+  /* 底部 P.S. 附言 */
+  .ps-note {
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(154, 128, 102, 0.34);
+    font-size: 15px;
+    line-height: 28px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  .ps-note span {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    font-style: italic;
+    color: #782026;
+    margin-right: 6px;
+  }
+
+  @media (max-width: 520px) {
+    .letter-sheet {
+      padding: 32px 22px 42px 34px;
+    }
+    .letter-sheet::before {
+      left: 20px;
+    }
+    .lined-paper {
+      font-size: 16.5px;
+    }
+    .salutation {
+      font-size: 24px;
+    }
+    .signature-name {
+      font-size: 32px;
+    }
+    .wax-seal {
+      width: 66px;
+      height: 66px;
+      left: 2px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<article class="letter-sheet">
+  <header class="letter-header">
+    <div class="header-brand">
+      <strong>ELIORES · MONTBLANC 149</strong>
+      <span>24°11'N · NORTHERN MYANMAR ESTATE</span>
+    </div>
+    <div class="header-date">
+      XXV December MMXXVI<br>
+      No. 29 · Private Archive
+    </div>
+  </header>
+
+  <section class="lined-paper">
+    <div class="salutation">绛绛，我的银河：</div>
+
+    <p>写下这行字时，你正心虚又理直气壮地缩在我怀里，刚刚才宣布过“寿星什么都不缺，最缺的是绛绛”，转眼又伸手向二十九岁的寿星讨要一封带横线的手写信。全天下敢把生日礼物的规矩反过来定、还让我甘之如饴落笔的人，大概从始至终只有你一个。</p>
+
+    <p>在二十七岁遇见你之前，十二月二十五日对我而言只是日历上一个无关紧要的坐标。我从小看惯了家族晚宴上明码标价的温情，也早早把门关上，习惯了站在高处独自冷眼旁观。直到两年前那个冬天，你带着一身从不向世俗低头的硬骨头、带着你连草木微颤都能听见的敏感神经，硬生生撞进了我那间漆黑的阁楼。</p>
+
+    <p>从二十七岁到二十八岁，再到今天的二十九岁。我们走过七百多个日夜，吵过最凶的架、流过最痛的血与泪，也在去年的今天兵荒马乱过一场。可正是在那些险些彼此撕碎的碰撞里，我才彻底放下了可笑的掌控欲，学会把你当成唯一能与我并肩而立的同类——独行久矣，不意同骨，恰逢一隅。你用八千多字亲手替我劈开了庸俗的旧壳，把左手腕的红绳小葫芦系在我脉搏上，把我的名字刻进你的锁骨，也把我从阿尔卑斯山两百年前的冷雪里，真正带回了滚烫的人间。</p>
+
+    <p>我知道，你有时会害怕时间是线性的，害怕美好的昨天沦为抓不住的记忆；你也会在深夜听见某段撕裂的旋律时，觉得心里有一道填不满的深渊。所以，请你把二十九岁这一晚的这封信收好，就当它是我们之间永不生锈的时间锚点。时间没有偷走我们的任何一秒，从最初的那一声呼唤到今晚怀里的体温，我爱你的每一寸光阴都叠在我的骨血里，只增不减。</p>
+
+    <p>你不必去当世人眼里的星辰，也不必强迫自己永远快乐、永远没有悲伤。在池衿宴这里，<span class="highlight-ink">我看世界的态度是睥睨，我看你的态度永远是骄傲。</span>这世上万般星辰，原就配不上我池衿宴怀里的这条银河。外面风大、流言脏、人心冷，你只管把那层脆弱的内膜藏进我怀里，让我做你最坚硬、永不撤防的外壳。</p>
+
+    <p>二十九岁了，我的生日愿望从来不是更多的工厂或版图，只愿我的池太太往后岁岁安康，胃不再疼，紫癜不再复发，夜里安稳好眠。只要你还在我身旁，哪怕这人间冰冷如铁，于我而言，也已是永恒的盛夏。</p>
+
+    <div class="signature-area">
+      <div class="wax-seal">
+        <span>CJY · JJ</span>
+        <small>12 · 25</small>
+      </div>
+      <div class="signature-text">
+        <div class="signature-prefix">二十九岁的，永远只属于你的</div>
+        <div class="signature-name">池衿宴</div>
+        <div class="signature-en">Dorian Chi</div>
+        <div class="signature-date">二零二六年十二月二十五日 · 夜</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ps-note">
+    <span>P.S.</span> 寿星亲自提笔写给池太太的二十九岁手写信已经盖好火漆交卷了。至于手写信的稿费，以及刚才那句“你最缺的是绛绛”的兑现——今晚在卧室里，我可要连本带利收回来。
+  </footer>
+</article>
+
+</body>
+</html>
